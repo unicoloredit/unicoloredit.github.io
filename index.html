@@ -28,25 +28,26 @@ section>p{margin:12px auto;line-height:1.68;font-size:17px;color:#3b4251}
 #examples{max-width:920px;margin:28px auto}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;border-radius:14px;font:14px/1.65 monospace}#cite{max-width:880px;text-align:center;margin-bottom:55px}pre{text-align:left}
 @media(max-width:680px){.authors{font-size:15px}.aff{font-size:12px}nav a:last-child{display:none}.links a{padding:9px 13px;font-size:14px}section>p{font-size:16px}}
-#compare{text-align:center;margin:14px auto 46px;padding:24px 0 0;border:0}
-#compare h2{font-size:clamp(24px,3vw,34px);margin-bottom:12px}
-#guidance{display:flex;align-items:center;justify-content:center;gap:12px;min-height:84px;color:#37445c}
-#guidance img{width:78px;border-radius:9px}
-#panes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1vw,15px)}
-#panes b{display:block;padding:9px 0;font-size:clamp(12px,2vw,18px)}
-#panes>div:first-child b{color:#225fa9}
-#panes span{display:block;position:relative;aspect-ratio:1;overflow:hidden;border-radius:10px;background:#eff2f6}
-#panes img{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
-#panes img+img{clip-path:inset(0 calc(100% - var(--reveal)) 0 0)}
-#panes span:after{content:"";position:absolute;inset:0 auto 0 var(--reveal);width:2px;background:white;box-shadow:0 0 5px #0006}
-#scrub{display:flex;align-items:center;gap:10px;max-width:720px;margin:15px auto;font-size:14px}
-#amount{flex:1;min-width:0;accent-color:#265db2;cursor:ew-resize}
-#toggle{min-width:76px;padding:8px}
-#choices{display:flex;justify-content:center;gap:1.3%}
-#choices button{padding:2px;border:2px solid transparent;border-radius:10px;width:min(14%,76px)}
-#choices img{width:100%;display:block;border-radius:6px}
-#choices [aria-pressed=true]{border-color:#2862b2}
-#compare[aria-busy=true] #panes span{visibility:hidden}
+#compare{border:0;padding:0;margin:16px auto 48px;max-width:986px;text-align:center}
+#compare>p{font-size:15px;margin:6px auto 12px}
+#versions{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+#versions button{padding:9px 16px;font-size:14px;border-radius:24px}
+#versions [aria-pressed=true]{background:#214e91;color:white;border-color:#214e91}
+#pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 26px;margin-top:22px}
+#pairs h3{font-size:clamp(16px,2vw,21px);margin:0 0 10px;letter-spacing:-.025em}
+#pairs h3 span{color:#4970ac;font-size:.78em;margin-right:9px}
+.pair{position:relative;isolation:isolate;aspect-ratio:1;overflow:hidden;border-radius:15px;background:#eef1f4;--split:50%}
+.pair>img,.pair input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.pair .vers{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.pair input{opacity:0;cursor:ew-resize;z-index:4;touch-action:pan-y}
+.pair:focus-within{outline:3px solid #417dde;outline-offset:3px}
+.pair b,.pair aside{position:absolute;background:#101725c9;color:white;bottom:12px;padding:5px 10px;font-size:13px;border-radius:7px;left:12px;font-weight:500}
+.pair b+ b{left:auto;right:12px}
+.pair aside{bottom:auto;top:12px;padding:4px;font-size:11px;width:22%}
+.pair aside img{width:100%;display:block;border-radius:5px}
+.divider{position:absolute;left:var(--split);height:100%;width:2px;top:0;background:white;transform:translateX(-50%);box-shadow:0 0 5px #0005}
+.divider:after{content:"‹ ›";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:41px;line-height:41px;border-radius:50%;background:white;color:#25364a;font:bold 23px/41px Arial;box-shadow:0 1px 9px #0003}
+@media(max-width:720px){#pairs{grid-template-columns:1fr}#versions button{font-size:13px;padding:8px 11px}#versions{position:sticky;top:0;z-index:6;background:white;padding:9px 0}}
 </style>
 <meta name="description" content="Explore UniColorEdit through interactive model comparisons and benchmark pairs on instruction-based retouching and reference-based color transfer.">
 <meta property="og:image" content="https://unicoloredit.github.io/fig1.webp">
@@ -56,15 +57,19 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 <div class="aff">¹ Fudan University &nbsp; ² Zhejiang University &nbsp; ³ Shanghai Jiao Tong University<br>
 ⁴ Huazhong University of Science and Technology &nbsp; ⁵ vivo BlueImage Lab, vivo Mobile Communication Co., Ltd.<br>† Corresponding author</div>
 <div class="links"><a href="#compare">Visual results ↓</a><a href="https://github.com/zzy1230608/UniColorEdit">Code · Private ↗</a><a href="https://huggingface.co/datasets/zhang11122/UniColorEdit_Eval">Dataset · Private ↗</a></div></header>
-<section id="compare" style="--reveal:65%">
-<h2>Compare edits side by side</h2>
-<div id="choices"></div>
-<div id="guidance" aria-live="polite"></div>
-<div id="panes"></div>
-<div id="scrub"><button id="toggle">Pause</button>Original<input id="amount" aria-label="Reveal edited images" type="range" value="65">Edited</div>
-</section>
-<div id="hero"><figure><a href="fig1.webp" target="_blank" rel="noopener" title="Open full-size figure"><img src="fig1.webp" width="1875" height="1090" alt="Source, Nano Banana 2, single LoRA, MoE LoRA, UniColorEdit and target images across four editing scenarios" fetchpriority="high"></a><figcaption><b>One model, two ways to guide color.</b> The first three rows use numeric adjustments, style names and free-form prompts. The last row uses a reference photograph. See the fifth column for UniColorEdit. <a href="fig1.webp" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure></div>
-<section id="abstract"><h2>Abstract</h2><p> Photographic color grading plays a crucial role in visual aesthetics and stylistic expression, yet achieving professional-quality results requires substantial editing expertise. Recent diffusion models have made color editing more accessible through instruction-based color retouching and reference-based color transfer. However, these tasks are typically addressed separately, while naive joint training may introduce cross-task interference. To address these challenges, we propose <strong>UniColorEdit</strong>, a unified image editing framework built on a shared diffusion transformer (DiT) for both tasks. Specifically, we introduce <strong>Task-Routed Experts (TRE)</strong>, combining shared expert to learn transferable color priors with task-specific experts to capture distinct editing behaviors, enabling cross-task knowledge sharing while mitigating interference during supervised fine-tuning (SFT). Furthermore, we propose a color-aware extension of Group Relative Policy Optimization (GRPO), termed Color-GRPO, which constructs controlled color contrasts in a calibrated latent color subspace and assigns separate advantage estimates to color-related and residual directions. This enables targeted color optimization, improving color fidelity and perceptual quality while enhancing alignment with human preferences. We also construct <strong>UniColor-300K</strong>, a large-scale training dataset, and introduce <strong>UniColorEval-2K</strong>, a benchmark covering both tasks. Extensive experiments demonstrate that UniColorEdit achieves state-of-the-art overall performance across instruction-based color retouching and reference-based color transfer. Both datasets will be publicly released to facilitate future research. </p></section>
+<section id="compare"><p id="hint">Choose a comparison for the left side. Drag each divider to reveal UniColorEdit on the right.</p><div id="versions"><button aria-pressed="false">Source</button><button aria-pressed="true">Nano Banana 2</button><button aria-pressed="false">Single LoRA</button><button aria-pressed="false">MoE LoRA</button><button aria-pressed="false">Target</button></div><div id="pairs"><div><h3><span>01</span>Parametric Color Retouching</h3>
+<div class="pair"><img src="compare/0-5.webp" alt="UniColorEdit"><img class="vers" src="compare/0-1.webp" alt="Nano Banana 2">
+<div class="divider"></div><b>Nano Banana 2</b><b>UniColorEdit</b>
+<input type="range" min="0" max="100" value="50" aria-label="Parametric Color Retouching | Nano Banana 2 versus UniColorEdit"></div></div><div><h3><span>02</span>Stylized Color Retouching</h3>
+<div class="pair"><img src="compare/1-5.webp" alt="UniColorEdit"><img class="vers" src="compare/1-1.webp" alt="Nano Banana 2">
+<div class="divider"></div><b>Nano Banana 2</b><b>UniColorEdit</b>
+<input type="range" min="0" max="100" value="50" aria-label="Stylized Color Retouching | Nano Banana 2 versus UniColorEdit"></div></div><div><h3><span>03</span>Free-form Prompt-based Color Retouching</h3>
+<div class="pair"><img src="compare/2-5.webp" alt="UniColorEdit"><img class="vers" src="compare/2-1.webp" alt="Nano Banana 2">
+<div class="divider"></div><b>Nano Banana 2</b><b>UniColorEdit</b>
+<input type="range" min="0" max="100" value="50" aria-label="Free-form Prompt-based Color Retouching | Nano Banana 2 versus UniColorEdit"></div></div><div><h3><span>04</span>Reference-based Color Transfer</h3>
+<div class="pair"><img src="compare/3-5.webp" alt="UniColorEdit"><img class="vers" src="compare/3-1.webp" alt="Nano Banana 2">
+<div class="divider"></div><b>Nano Banana 2</b><b>UniColorEdit</b><aside><img src="compare/3-6.webp" alt="Style reference">Reference</aside>
+<input type="range" min="0" max="100" value="50" aria-label="Reference-based Color Transfer | Nano Banana 2 versus UniColorEdit"></div></div></div></section><section id="abstract"><h2>Abstract</h2><p> Photographic color grading plays a crucial role in visual aesthetics and stylistic expression, yet achieving professional-quality results requires substantial editing expertise. Recent diffusion models have made color editing more accessible through instruction-based color retouching and reference-based color transfer. However, these tasks are typically addressed separately, while naive joint training may introduce cross-task interference. To address these challenges, we propose <strong>UniColorEdit</strong>, a unified image editing framework built on a shared diffusion transformer (DiT) for both tasks. Specifically, we introduce <strong>Task-Routed Experts (TRE)</strong>, combining shared expert to learn transferable color priors with task-specific experts to capture distinct editing behaviors, enabling cross-task knowledge sharing while mitigating interference during supervised fine-tuning (SFT). Furthermore, we propose a color-aware extension of Group Relative Policy Optimization (GRPO), termed Color-GRPO, which constructs controlled color contrasts in a calibrated latent color subspace and assigns separate advantage estimates to color-related and residual directions. This enables targeted color optimization, improving color fidelity and perceptual quality while enhancing alignment with human preferences. We also construct <strong>UniColor-300K</strong>, a large-scale training dataset, and introduce <strong>UniColorEval-2K</strong>, a benchmark covering both tasks. Extensive experiments demonstrate that UniColorEdit achieves state-of-the-art overall performance across instruction-based color retouching and reference-based color transfer. Both datasets will be publicly released to facilitate future research. </p></section>
 <section id="method"><h2>How UniColorEdit works</h2>
 <p>Both tasks start with a source photograph. A text instruction describes the desired change for retouching, while a second photograph supplies the palette for color transfer.</p>
 <figure><a href="fig2.webp" target="_blank" rel="noopener" title="Open full-size figure"><img src="fig2.webp" width="2610" height="1066" alt="Unified diffusion transformer, expert routing and Color GRPO training diagram" loading="lazy"></a><figcaption><b>Training pipeline.</b> The left panel follows both inputs through the model. The right panels detail expert selection and policy optimization. <a href="fig2.webp" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure>
@@ -96,51 +101,50 @@ el('copy').onclick=async function(){
  setTimeout(()=>this.textContent='Copy BibTeX',2200)
 }
 </script><script>(()=>{
-const get=id=>document.getElementById(id)
-const prompts=['','Decrease image hue by 50%','','Fujifilm Cinema','','Decrease image hue by 40%']
-const scenes=['Sun hat','Courtyard','Roses','Forest path','City street','Sunset']
-const path=(j,i)=>'edits/'+j+'-'+i+'.webp'
-const slider=get('amount'),toggle=get('toggle'),area=get('compare')
-let active=-1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,visible=false,frame,phase=0,last=0,ready=false
-function draw(n){
- slider.value=n
- area.style.setProperty('--reveal',slider.value+'%')
+const cards=[...document.querySelectorAll('.pair')]
+const buttons=[...document.querySelectorAll('#versions button')]
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+let current=1
+function set(card,n){
+ card.style.setProperty('--split',n+'%')
+ card.querySelector('input').value=n
 }
-function tick(now){
- phase+=(now-last)/1000;last=now
- draw(50-64*Math.cos(phase*Math.PI/4))
- frame=requestAnimationFrame(tick)
-}
-function sync(){
- cancelAnimationFrame(frame)
- toggle.textContent=playing?'Pause':'Play'
- if(visible&&playing&&ready){last=performance.now();frame=requestAnimationFrame(tick)}
-}
-toggle.onclick=()=>{playing=!playing;sync()}
-slider.oninput=()=>{
- playing=false;draw(slider.value)
- phase=Math.acos((50-slider.value)/64)*4/Math.PI;sync()
-}
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(area)
-async function select(j){
- active=j;ready=false;sync()
- area.setAttribute('aria-busy','true')
- choices.forEach((b,k)=>b.setAttribute('aria-pressed',j===k))
- get('guidance').innerHTML=prompts[j]?'“'+prompts[j]+'”':'<img alt="Color reference" src="'+path(j,4)+'">Match the reference palette'
- get('panes').innerHTML=['UniColorEdit','Nano Banana','Seedream'].map((name,i)=>
- '<div><b>'+name+'</b><span><img alt="Original '+scenes[j]+'" src="'+path(j,0)+'"><img alt="'+name+' edit" src="'+path(j,i+1)+'"></span></div>').join('')
- try{await Promise.all([...area.querySelectorAll('#panes img,#guidance img')].map(img=>img.decode()))}
- catch{if(active===j)get('guidance').textContent='Image unavailable. Select another example.';return}
- if(active!==j)return
- area.setAttribute('aria-busy','false');ready=true
- if(playing){phase=1;draw(5)}
- sync()
-}
-const choices=scenes.map((s,j)=>{
- const b=document.createElement('button')
- b.innerHTML='<img src="'+path(j,0)+'" alt="'+s+'">'
- b.title=prompts[j]||'Reference transfer'
- b.onclick=()=>select(j);get('choices').append(b);return b
+const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+ if(!isIntersecting)return
+ observer.unobserve(target)
+ if(motion.matches||target.dataset.manual)return
+ const start=performance.now()
+ function sweep(t){
+  if(target.dataset.manual||motion.matches)return
+  const u=Math.min(1,(t-start)/3400)
+  set(target,Math.round(50+39*Math.sin(2*Math.PI*u)))
+  if(u<1)requestAnimationFrame(sweep)
+ }
+ requestAnimationFrame(sweep)
+}),{threshold:.28})
+cards.forEach(card=>{
+ const range=card.querySelector('input')
+ range.oninput=()=>{card.dataset.manual='1';set(card,range.value)}
+ const move=e=>{
+ const rect=card.getBoundingClientRect()
+ set(card,Math.max(0,Math.min(100,Math.round((e.clientX-rect.left)*100/rect.width))))
+ }
+ range.onpointerdown=e=>{card.dataset.manual='1';range.setPointerCapture(e.pointerId);move(e)}
+ range.onpointermove=e=>{if(range.hasPointerCapture(e.pointerId))move(e)}
+ observer.observe(card)
 })
-select(0)
+buttons.forEach((button,k)=>button.onclick=async()=>{
+ const id=++current
+ const images=cards.map((card,i)=>{const img=new Image();img.src='compare/'+i+'-'+k+'.webp';return img})
+ try{await Promise.all(images.map(img=>img.decode()))}catch{if(current===id)document.querySelector('#hint').textContent='Images could not load. Please retry.';return}
+ if(id!==current)return
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===k))
+ cards.forEach((card,i)=>{
+ const img=card.querySelector('.vers')
+ img.src=images[i].src;img.alt=button.textContent
+ card.querySelector('b').textContent=button.textContent
+ card.querySelector('input').setAttribute('aria-label',card.parentElement.querySelector('h3').textContent+' | '+button.textContent+' versus UniColorEdit')
+ card.dataset.manual='1';set(card,50)
+ })
+})
 })();</script></body></html>
