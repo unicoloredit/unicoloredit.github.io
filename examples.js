@@ -4,34 +4,24 @@
   for (const row of examples) {
     const title = row.querySelector('h3')
     const name = title.textContent
-    const source = row.querySelector('.sample img')
-    const link = row.querySelector('.output')
-    const result = link.querySelector('img')
-    const host = document.createElement('div')
-    host.className = 'output'
-    link.replaceWith(host)
-    link.className = 'full-edit'
-    link.setAttribute('aria-label', 'Open full-size UniColorEdit result for ' + name)
-    const wipe = document.createElement('div')
-    wipe.className = 'wipe'
+    const wipe = row.querySelector('.wipe')
+    const [result, source] = wipe.querySelectorAll('img')
     wipe.tabIndex = 0
     wipe.setAttribute('role','slider')
-    wipe.setAttribute('aria-label', name + ' — reveal UniColorEdit result')
+    wipe.setAttribute('aria-label', name + ' — source on the left, UniColorEdit on the right')
     wipe.setAttribute('aria-valuemin', '0')
     wipe.setAttribute('aria-valuemax', '100')
-    wipe.append(source.cloneNode(), result)
-    host.append(link,wipe)
     const play = document.createElement('button')
     play.type = 'button'
     play.className = 'play-edit'
     title.append(play)
-    let value = 100, frame = 0, start = null, progress = 0
+    let value = 50, frame = 0, start = null, progress = 0
     let running = false, visible = false, auto = !reduced.matches
     function draw(n) {
       value = Math.round(Math.max(0,Math.min(100,n)))
       wipe.style.setProperty('--split', value+'%')
       wipe.setAttribute('aria-valuenow',value)
-      wipe.setAttribute('aria-valuetext',value+'% edited')
+      wipe.setAttribute('aria-valuetext',value+'% source, '+(100-value)+'% edited')
     }
     function state(text) {
       play.textContent = text
@@ -47,7 +37,7 @@
       if (!running) return
       if (start === null) start = now - progress * 5200
       progress = Math.min(1, (now-start)/5200)
-      draw(50+50*Math.cos(2*Math.PI*progress))
+      draw(50+46*Math.sin(2*Math.PI*progress))
       if (progress < 1) frame = requestAnimationFrame(animate)
       else stop('↻ Replay')
     }
@@ -63,7 +53,7 @@
       auto = false
       stop('▶ Play')
       draw(n)
-      progress = 1 - Math.acos(value/50-1)/(2*Math.PI)
+      progress = (Math.acos(Math.max(-1,Math.min(1,(value-50)/46))) + Math.PI/2)/(2*Math.PI)
     }
     play.onclick = () => running ? stop('▶ Resume') : begin()
     function move(e) {
@@ -84,7 +74,7 @@
       e.preventDefault()
       manual(n)
     }
-    draw(100)
+    draw(50)
     state('▶ Play')
     const check = () => {
       if (auto && visible && source.naturalWidth && result.naturalWidth) begin()
@@ -145,6 +135,6 @@
   }
   const tip = document.createElement('p')
   tip.className = 'demo-tip'
-  tip.textContent = 'Drag a result to compare it with the source. Expand a caption for the full prompt.'
+  tip.textContent = 'Drag the divider to compare the source on the left with UniColorEdit on the right.'
   document.querySelector('#compare').prepend(tip)
 })()

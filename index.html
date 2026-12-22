@@ -33,14 +33,17 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 #benchmark figure{max-width:930px;margin:22px auto 0}
 #benchmark p strong{color:#223458}
 #compare .demo-tip{grid-column:1/-1;margin:5px auto 0;font-size:14px}
-.demo{min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
-.demo.transfer{grid-template-columns:repeat(3,minmax(0,1fr))}
-.demo h3{grid-column:1/-1;font-size:clamp(16px,1.5vw,20px);line-height:1.3;letter-spacing:-.025em;margin:0}
+.demo{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.demo h3{font-size:clamp(17px,1.5vw,21px);line-height:1.3;letter-spacing:-.025em;margin:0}
 .demo h3 span{color:#4970ac;font-size:14px;letter-spacing:.02em}
-.demo a{display:block;min-width:0;text-align:center}
-.demo a img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:9px;cursor:zoom-in}
-.demo strong{display:block;font-size:13px;line-height:18px;color:#556077;font-weight:600;margin-bottom:6px}
-.demo .output strong{color:#175aa9;font-weight:700}
+.split-view{position:relative}
+.split-view a{position:absolute;z-index:2;background:#0f192bcb;color:white;font:600 13px/1.4 Arial;border-radius:7px;text-align:center;cursor:zoom-in;box-shadow:0 1px 6px #0002}
+.split-view a:hover{background:#0f192b}
+.before-tag,.after-tag{bottom:13px;padding:6px 11px}
+.before-tag{left:13px}
+.after-tag{right:13px}
+.split-view .inset-ref{top:13px;left:13px;width:23%;max-width:148px;padding:4px;font-size:12px}
+.inset-ref img{display:block;width:100%;height:auto;border-radius:4px;margin-bottom:3px}
 .demo .prompt{grid-column:1/-1;text-align:center;font:14px/1.55 Arial,sans-serif;color:#394966;min-width:0;margin:0}
 .demo summary{cursor:pointer;list-style:none;color:#325989}
 .demo summary::-webkit-details-marker{display:none}
@@ -48,8 +51,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 .demo details[open] summary:after{content:"⌃"}
 .demo details p{font-size:14px;margin:6px 0 0;text-align:left;color:#425471}
 #compare .demo .play-edit{min-width:73px;padding:6px 9px;font-size:12px}
-@media(max-width:1060px){.demo strong{font-size:12px}.demo .prompt{font-size:13px}.demo.transfer{column-gap:7px}}
-@media(max-width:375px){.demo strong{font-size:11px}.demo .output a strong:after{display:none}}
 #results{margin-bottom:64px}
 #results h3{font-size:clamp(20px,2.3vw,26px);line-height:1.25;margin:0 0 14px}
 #results figure{margin:36px auto 0}
@@ -76,36 +77,26 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 .demo h3 span{margin:0}
 .demo .play-edit{margin-left:auto;padding:7px 13px;min-width:90px;white-space:nowrap;font-size:13px;color:#205a99;background:#f3f8ff;border:1px solid #cbdcf0}
 .demo .play-edit:hover{background:#e4effe}
-.demo .output{min-width:0;text-align:center}
-.demo .output a{display:block}
-.demo .output a:hover{text-decoration:underline}
-.demo .output a strong:after{content:" ↗";font-size:11px}
-.demo .wipe{position:relative;isolation:isolate;aspect-ratio:1;border-radius:9px;overflow:hidden;box-shadow:0 0 0 2px #3474ba;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+.demo .wipe{position:relative;isolation:isolate;aspect-ratio:1;border-radius:9px;overflow:hidden;--split:50%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
 .demo .wipe:focus-visible{outline:3px solid #193962;outline-offset:4px}
 .demo .wipe img{pointer-events:none;position:absolute;inset:0;display:block;width:100%;height:100%;box-shadow:none}
 .wipe img:last-of-type{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
 .wipe:before,.wipe:after{position:absolute;pointer-events:none;z-index:1;content:"";left:var(--split);background:white;box-shadow:0 1px 5px #0005;transform:translateX(-50%)}
 .wipe:before{top:0;width:2px;height:100%}
-.wipe:after{content:"‹ ›";left:clamp(15px,var(--split),100% - 15px);top:calc(50% - 15px);width:30px;line-height:30px;color:#15375b;font-weight:bold;border-radius:50%}
-.wipe[aria-valuenow="100"]:not(:hover):not(:focus-visible):after{opacity:0}
+.wipe:after{content:"‹ ›";left:clamp(19px,var(--split),100% - 19px);top:calc(50% - 19px);width:38px;line-height:38px;color:#15375b;font-weight:bold;border-radius:50%}
 #compare .demo-tip{text-align:center;color:#52647a;font-size:14px;margin:8px auto}
 @media(max-width:560px){.demo h3{font-size:16px;gap:7px}.demo .play-edit{font-size:12px;padding:8px;min-width:75px}}
-#compare{position:relative;left:50%;transform:translateX(-50%);width:min(94vw,1800px);max-width:none;margin:15px 0 28px;padding:0;border:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px clamp(18px,2.2vw,42px);align-items:start}
-@media(min-width:901px) and (max-width:1649px){
- #compare{grid-template-columns:repeat(10,minmax(0,1fr))}
- #compare .demo{grid-column:span 5}
- #compare .demo:nth-of-type(3){grid-column:span 4}
- #compare .demo:nth-of-type(4){grid-column:span 6}
-}
-@media(max-width:900px){
- #compare{grid-template-columns:minmax(0,1fr);max-width:740px;gap:24px}
- #compare .demo+.demo{border-top:1px solid #e2e7ec;padding-top:21px}
+#compare{position:relative;left:50%;transform:translateX(-50%);width:min(92vw,1200px);max-width:none;margin:15px 0 28px;padding:0;border:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(20px,3vw,42px);align-items:start}
+@media(max-width:700px){
+ #compare{grid-template-columns:minmax(0,1fr);max-width:530px;gap:24px}
  #compare .demo-tip{font-size:13px}
+ .split-view a{font-size:12px}
+ .split-view .inset-ref{font-size:11px;min-width:76px}
 }
 .demo .enlarge{display:grid;place-items:center;border-radius:50%;height:32px;width:32px;padding:0;color:#2d5379;border-color:#cbdcf0;background:white}
 .demo .enlarge svg{width:16px;height:16px}
-#large-edit{border:0;padding:clamp(15px,2vw,32px);border-radius:16px;width:min(95vw,1550px,170dvh);max-width:96vw;max-height:94dvh;color:#202635}
-#large-edit:has(.transfer){width:min(96vw,1800px,245dvh)}
+#large-edit{border:0;padding:clamp(15px,2vw,32px);border-radius:16px;width:min(96vw,1120px,max(480px,calc(94dvh - 118px)));max-width:96vw;max-height:94dvh;color:#202635}
+
 #large-edit::backdrop{background:rgba(9,19,36,.8)}
 #large-edit .demo{gap:16px}
 #large-edit .play-edit{font-size:13px;padding:7px 12px;min-width:85px}
@@ -113,11 +104,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 #large-edit .enlarge{background:#20344e;color:white;font-size:21px}
 html:has(#large-edit[open]){overflow:hidden}
 @media(max-width:600px){
- .demo.transfer{grid-template-columns:repeat(2,minmax(0,1fr))}
- .demo.transfer .output{grid-column:1/-1;width:86%;justify-self:center}
- #large-edit .demo{gap:9px}
- #large-edit .demo:not(.transfer){grid-template-columns:minmax(0,1fr)}
- #large-edit .demo.transfer .output{width:100%}
  #large-edit .demo h3{font-size:15px;gap:6px}
  #large-edit .play-edit{min-width:70px;font-size:12px;padding:6px}
 }
@@ -134,36 +120,51 @@ html:has(#large-edit[open]){overflow:hidden}
 <div class="links"><a href="#compare">Examples ↓</a><a href="https://github.com/zzy1230608/UniColorEdit">Code · Private ↗</a><a href="https://huggingface.co/datasets/zhang11122/UniColorEdit_Eval">Dataset · Private ↗</a></div></header>
 <section id="compare" aria-label="Six interactive color editing examples">
 <div class="demo"><h3><span>01</span>Parametric</h3>
-<a class="sample" href="compare/0-0.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/0-0.webp" alt="Example 1 — Source"></a>
-<a class="output" href="compare/0-5.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/0-5.webp" alt="Example 1 — UniColorEdit"></a>
+<div class="split-view">
+<div class="wipe"><img width="500" height="500" src="compare/0-5.webp" alt="Example 1 — UniColorEdit"><img width="500" height="500" src="compare/0-0.webp" alt="Example 1 — Source"></div>
+<a class="before-tag" href="compare/0-0.webp" target="_blank" rel="noopener" title="Open source image">Source</a>
+<a class="after-tag" href="compare/0-5.webp" target="_blank" rel="noopener" title="Open full result">UniColorEdit</a>
+</div>
 <p class="prompt">“Increase image hue by 50%”</p>
 </div>
 <div class="demo"><h3><span>02</span>Stylized</h3>
-<a class="sample" href="compare/1-0.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/1-0.webp" alt="Example 2 — Source"></a>
-<a class="output" href="compare/1-5.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/1-5.webp" alt="Example 2 — UniColorEdit"></a>
+<div class="split-view">
+<div class="wipe"><img width="500" height="500" src="compare/1-5.webp" alt="Example 2 — UniColorEdit"><img width="500" height="500" src="compare/1-0.webp" alt="Example 2 — Source"></div>
+<a class="before-tag" href="compare/1-0.webp" target="_blank" rel="noopener" title="Open source image">Source</a>
+<a class="after-tag" href="compare/1-5.webp" target="_blank" rel="noopener" title="Open full result">UniColorEdit</a>
+</div>
 <p class="prompt">“Golden hour”</p>
 </div>
 <div class="demo"><h3><span>03</span>Free-form</h3>
-<a class="sample" href="compare/2-0.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/2-0.webp" alt="Example 3 — Source"></a>
-<a class="output" href="compare/2-5.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/2-5.webp" alt="Example 3 — UniColorEdit"></a>
+<div class="split-view">
+<div class="wipe"><img width="500" height="500" src="compare/2-5.webp" alt="Example 3 — UniColorEdit"><img width="500" height="500" src="compare/2-0.webp" alt="Example 3 — Source"></div>
+<a class="before-tag" href="compare/2-0.webp" target="_blank" rel="noopener" title="Open source image">Source</a>
+<a class="after-tag" href="compare/2-5.webp" target="_blank" rel="noopener" title="Open full result">UniColorEdit</a>
+</div>
 <details class="prompt"><summary title="View full prompt">Boost greens and yellows in summer light.</summary><p>“I&#x27;m aiming for a vibe that&#x27;s reminiscent of a vibrant summer afternoon. The colors need to be richer and more saturated, particularly boosting the yellows and greens to give it that sun-kissed look. It needs to be brighter without washing out the highlights, and maybe soften the shadows so it feels less harsh. It should feel natural and inviting, like a perfect day in the park. Also, the details on the flowers could use some sharpening.”</p></details>
 </div>
 <div class="demo transfer"><h3><span>04</span>Color Transfer</h3>
-<a class="sample" href="compare/transfer-024-source.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/transfer-024-source.webp" alt="Example 4 — Source"></a>
-<a class="sample" href="compare/transfer-024-reference.webp" target="_blank" rel="noopener"><strong>Reference</strong><img width="500" height="500" src="compare/transfer-024-reference.webp" alt="Example 4 — Reference"></a>
-<a class="output" href="compare/transfer-024-output.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/transfer-024-output.webp" alt="Example 4 — UniColorEdit"></a>
+<div class="split-view">
+<div class="wipe"><img width="500" height="500" src="compare/transfer-024-output.webp" alt="Example 4 — UniColorEdit"><img width="500" height="500" src="compare/transfer-024-source.webp" alt="Example 4 — Source"></div>
+<a class="before-tag" href="compare/transfer-024-source.webp" target="_blank" rel="noopener" title="Open source image">Source</a>
+<a class="after-tag" href="compare/transfer-024-output.webp" target="_blank" rel="noopener" title="Open full result">UniColorEdit</a>
+<a class="inset-ref" href="compare/transfer-024-reference.webp" target="_blank" rel="noopener" title="Open reference image"><img width="500" height="500" src="compare/transfer-024-reference.webp" alt="Example 4 — Reference"><span>Reference</span></a></div>
 <details class="prompt"><summary title="View full prompt">Match the reference color style.</summary><p>“This is a color migration task. Please follow the color style of this reference image.”</p></details>
 </div>
 <div class="demo transfer"><h3><span>05</span>Color Transfer</h3>
-<a class="sample" href="compare/transfer-055-source.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/transfer-055-source.webp" alt="Example 5 — Source"></a>
-<a class="sample" href="compare/transfer-055-reference.webp" target="_blank" rel="noopener"><strong>Reference</strong><img width="500" height="500" src="compare/transfer-055-reference.webp" alt="Example 5 — Reference"></a>
-<a class="output" href="compare/transfer-055-output.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/transfer-055-output.webp" alt="Example 5 — UniColorEdit"></a>
+<div class="split-view">
+<div class="wipe"><img width="500" height="500" src="compare/transfer-055-output.webp" alt="Example 5 — UniColorEdit"><img width="500" height="500" src="compare/transfer-055-source.webp" alt="Example 5 — Source"></div>
+<a class="before-tag" href="compare/transfer-055-source.webp" target="_blank" rel="noopener" title="Open source image">Source</a>
+<a class="after-tag" href="compare/transfer-055-output.webp" target="_blank" rel="noopener" title="Open full result">UniColorEdit</a>
+<a class="inset-ref" href="compare/transfer-055-reference.webp" target="_blank" rel="noopener" title="Open reference image"><img width="500" height="500" src="compare/transfer-055-reference.webp" alt="Example 5 — Reference"><span>Reference</span></a></div>
 <details class="prompt"><summary title="View full prompt">Match the reference color style.</summary><p>“This is a color migration task. Please follow the color style of this reference image.”</p></details>
 </div>
 <div class="demo transfer"><h3><span>06</span>Color Transfer</h3>
-<a class="sample" href="compare/transfer-059-source.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/transfer-059-source.webp" alt="Example 6 — Source"></a>
-<a class="sample" href="compare/transfer-059-reference.webp" target="_blank" rel="noopener"><strong>Reference</strong><img width="500" height="500" src="compare/transfer-059-reference.webp" alt="Example 6 — Reference"></a>
-<a class="output" href="compare/transfer-059-output.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/transfer-059-output.webp" alt="Example 6 — UniColorEdit"></a>
+<div class="split-view">
+<div class="wipe"><img width="500" height="500" src="compare/transfer-059-output.webp" alt="Example 6 — UniColorEdit"><img width="500" height="500" src="compare/transfer-059-source.webp" alt="Example 6 — Source"></div>
+<a class="before-tag" href="compare/transfer-059-source.webp" target="_blank" rel="noopener" title="Open source image">Source</a>
+<a class="after-tag" href="compare/transfer-059-output.webp" target="_blank" rel="noopener" title="Open full result">UniColorEdit</a>
+<a class="inset-ref" href="compare/transfer-059-reference.webp" target="_blank" rel="noopener" title="Open reference image"><img width="500" height="500" src="compare/transfer-059-reference.webp" alt="Example 6 — Reference"><span>Reference</span></a></div>
 <details class="prompt"><summary title="View full prompt">Match the reference color style.</summary><p>“This is a color migration task. Please follow the color style of this reference image.”</p></details>
 </div>
 </section>
@@ -246,7 +247,7 @@ el('copy').onclick=async function(){
  catch{getSelection().selectAllChildren(el('bib'));this.textContent='Selected · Copy manually'}
  setTimeout(()=>this.textContent='Copy BibTeX',2200)
 }
-</script><script src="examples.js?v=7"></script>
+</script><script src="examples.js?v=8"></script>
 <script src="composition-data.js"></script>
 <script src="composition.js"></script>
 </body></html>
