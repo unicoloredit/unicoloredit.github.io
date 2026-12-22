@@ -99,6 +99,50 @@
       observer.observe(wipe)
     }
   }
+  const viewer = document.createElement('dialog')
+  viewer.id = 'large-edit'
+  document.body.append(viewer)
+  const expandIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>'
+  viewer.addEventListener('click', event => {
+    if (event.target === viewer) viewer.close()
+  })
+  for (const row of examples) {
+    const heading = row.querySelector('h3')
+    const label = heading.childNodes[1].textContent
+    const enlarge = document.createElement('button')
+    enlarge.type = 'button'
+    enlarge.className = 'enlarge'
+    const resetIcon = () => {
+      enlarge.innerHTML = expandIcon
+      enlarge.title = 'Enlarge comparison'
+      enlarge.setAttribute('aria-label', 'Enlarge ' + label)
+    }
+    resetIcon()
+    heading.append(enlarge)
+    enlarge.onclick = () => {
+      if (viewer.open) {
+        viewer.close()
+        return
+      }
+      const spacer = document.createElement('div')
+      spacer.className = 'demo'
+      spacer.style.height = row.getBoundingClientRect().height + 'px'
+      row.replaceWith(spacer)
+      viewer.append(row)
+      viewer.setAttribute('aria-label', label)
+      enlarge.textContent = '×'
+      enlarge.title = 'Close'
+      enlarge.setAttribute('aria-label', 'Close comparison')
+      viewer.addEventListener('close', () => {
+        spacer.replaceWith(row)
+        resetIcon()
+        enlarge.focus({preventScroll:true})
+      }, {once:true})
+      viewer.showModal()
+      viewer.scrollTop = 0
+      enlarge.focus({preventScroll:true})
+    }
+  }
   const tip = document.createElement('p')
   tip.className = 'demo-tip'
   tip.textContent = 'Drag a result to compare it with the source. Expand a caption for the full prompt.'
