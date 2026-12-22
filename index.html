@@ -33,20 +33,27 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 #benchmark figure{max-width:930px;margin:22px auto 0}
 #benchmark p strong{color:#223458}
 #compare{max-width:1080px;margin:15px auto 28px;padding:0;border:0}
-.demo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px clamp(10px,1.4vw,20px);align-items:center;padding:20px 0 24px}
-.demo+.demo{border-top:1px solid #e1e6ed}
-.demo h3{grid-column:1/-1;font-size:clamp(18px,2.1vw,23px);margin:0;text-align:left;line-height:1.3}
-.demo h3 span{font-size:.76em;color:#396eab;letter-spacing:0;margin-right:10px;font-weight:600}
-.demo a,.demo .prompt{display:block;min-width:0;text-align:center}
+#compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px clamp(16px,2.4vw,32px);max-width:1120px;align-items:start}
+#compare .demo-tip{grid-column:1/-1;margin:5px auto 0;font-size:14px}
+.demo{min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.demo.transfer{grid-template-columns:repeat(3,minmax(0,1fr))}
+.demo h3{grid-column:1/-1;font-size:clamp(16px,1.5vw,20px);line-height:1.3;letter-spacing:-.025em;margin:0}
+.demo h3 span{color:#4970ac;font-size:14px;letter-spacing:.02em}
+.demo a{display:block;min-width:0;text-align:center}
 .demo a img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:9px;cursor:zoom-in}
-.demo strong{display:block;font-size:14px;color:#566274;font-weight:600;margin-bottom:7px;line-height:1.3}
+.demo strong{display:block;font-size:13px;line-height:18px;color:#556077;font-weight:600;margin-bottom:6px}
 .demo .output strong{color:#175aa9;font-weight:700}
-.demo .output img{box-shadow:0 0 0 2px #3474ba}
-.demo .prompt{grid-column:span 2;padding:0 clamp(4px,1vw,16px);text-wrap:pretty}
-.demo .prompt p{font-size:clamp(16px,1.6vw,20px);line-height:1.48;color:#293b51}
-.demo .long p,.demo .transfer p{font-size:clamp(14px,1.21vw,16px);line-height:1.48}
-.demo .long p{text-align:left}
-.demo .transfer{grid-column:span 1;padding:0}
+.demo .prompt{grid-column:1/-1;text-align:center;font:14px/1.55 Arial,sans-serif;color:#394966;min-width:0;margin:0}
+.demo summary{cursor:pointer;list-style:none;color:#325989}
+.demo summary::-webkit-details-marker{display:none}
+.demo summary:after{content:"⌄";font-weight:bold;margin-left:5px}
+.demo details[open] summary:after{content:"⌃"}
+.demo details p{font-size:14px;margin:6px 0 0;text-align:left;color:#425471}
+#compare .demo .play-edit{min-width:73px;padding:6px 9px;font-size:12px}
+@media(max-width:980px){#compare{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:690px){#compare{grid-template-columns:minmax(0,1fr);max-width:490px;gap:22px}#compare .demo+.demo{border-top:1px solid #e2e7ec;padding-top:17px}#compare .demo-tip{font-size:13px}}
+@media(max-width:1060px){.demo strong{font-size:12px}.demo .prompt{font-size:13px}.demo.transfer{column-gap:7px}}
+@media(max-width:375px){.demo strong{font-size:11px}.demo .output a strong:after{display:none}}
 #results{margin-bottom:64px}
 #results h3{font-size:clamp(20px,2.3vw,26px);line-height:1.25;margin:0 0 14px}
 #results figure{margin:36px auto 0}
@@ -57,12 +64,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 #results figcaption b{color:#215fa8}
 #results{margin-bottom:0}
 @media(max-width:760px){
- .demo{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:center;padding:23px 0}
- .demo .prompt{grid-column:span 1;padding:0}
- .demo .long,.demo .transfer{grid-column:1/-1}
- .demo:has(.long)>a:first-of-type{grid-column:1/-1;width:calc(50% - 7px);margin:auto}
- .demo strong{font-size:13px}
- .demo .prompt p{font-size:15px}
  #results figure{margin-top:27px}
  #results figure+figure{margin-top:40px}
  #results figcaption{font-size:14px}
@@ -80,7 +81,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 .demo .play-edit{margin-left:auto;padding:7px 13px;min-width:90px;white-space:nowrap;font-size:13px;color:#205a99;background:#f3f8ff;border:1px solid #cbdcf0}
 .demo .play-edit:hover{background:#e4effe}
 .demo .output{min-width:0;text-align:center}
-.demo .output a{display:inline-block}
+.demo .output a{display:block}
 .demo .output a:hover{text-decoration:underline}
 .demo .output a strong:after{content:" ↗";font-size:11px}
 .demo .wipe{position:relative;isolation:isolate;aspect-ratio:1;border-radius:9px;overflow:hidden;box-shadow:0 0 0 2px #3474ba;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
@@ -103,31 +104,39 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 <div class="aff">¹ Fudan University &nbsp; ² Zhejiang University &nbsp; ³ Shanghai Jiao Tong University<br>
 ⁴ Huazhong University of Science and Technology &nbsp; ⁵ vivo BlueImage Lab, vivo Mobile Communication Co., Ltd.<br>† Corresponding author</div>
 <div class="links"><a href="#compare">Examples ↓</a><a href="https://github.com/zzy1230608/UniColorEdit">Code · Private ↗</a><a href="https://huggingface.co/datasets/zhang11122/UniColorEdit_Eval">Dataset · Private ↗</a></div></header>
-<section id="compare" aria-label="Four editing examples">
-<div class="demo"><h3><span>01</span>Parametric Color Retouching</h3>
-<a class="sample" href="compare/0-0.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/0-0.webp" alt="Parametric Color Retouching — Source"></a>
-<div class="prompt"><strong>Prompt</strong><p>Increase image hue by 50%</p></div>
-<a class="output" href="compare/0-5.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/0-5.webp" alt="Parametric Color Retouching — UniColorEdit"></a>
-<a class="sample" href="compare/0-4.webp" target="_blank" rel="noopener"><strong>Target</strong><img width="500" height="500" src="compare/0-4.webp" alt="Parametric Color Retouching — Target"></a>
+<section id="compare" aria-label="Six interactive color editing examples">
+<div class="demo"><h3><span>01</span>Parametric</h3>
+<a class="sample" href="compare/0-0.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/0-0.webp" alt="Example 1 — Source"></a>
+<a class="output" href="compare/0-5.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/0-5.webp" alt="Example 1 — UniColorEdit"></a>
+<p class="prompt">“Increase image hue by 50%”</p>
 </div>
-<div class="demo"><h3><span>02</span>Stylized Color Retouching</h3>
-<a class="sample" href="compare/1-0.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/1-0.webp" alt="Stylized Color Retouching — Source"></a>
-<div class="prompt"><strong>Prompt</strong><p>Golden hour</p></div>
-<a class="output" href="compare/1-5.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/1-5.webp" alt="Stylized Color Retouching — UniColorEdit"></a>
-<a class="sample" href="compare/1-4.webp" target="_blank" rel="noopener"><strong>Target</strong><img width="500" height="500" src="compare/1-4.webp" alt="Stylized Color Retouching — Target"></a>
+<div class="demo"><h3><span>02</span>Stylized</h3>
+<a class="sample" href="compare/1-0.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/1-0.webp" alt="Example 2 — Source"></a>
+<a class="output" href="compare/1-5.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/1-5.webp" alt="Example 2 — UniColorEdit"></a>
+<p class="prompt">“Golden hour”</p>
 </div>
-<div class="demo"><h3><span>03</span>Free-form Color Retouching</h3>
-<a class="sample" href="compare/2-0.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/2-0.webp" alt="Free-form Color Retouching — Source"></a>
-<div class="prompt long"><strong>Prompt</strong><p>I&#x27;m aiming for a vibe that&#x27;s reminiscent of a vibrant summer afternoon. The colors need to be richer and more saturated, particularly boosting the yellows and greens to give it that sun-kissed look. It needs to be brighter without washing out the highlights, and maybe soften the shadows so it feels less harsh. It should feel natural and inviting, like a perfect day in the park. Also, the details on the flowers could use some sharpening.</p></div>
-<a class="output" href="compare/2-5.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/2-5.webp" alt="Free-form Color Retouching — UniColorEdit"></a>
-<a class="sample" href="compare/2-4.webp" target="_blank" rel="noopener"><strong>Target</strong><img width="500" height="500" src="compare/2-4.webp" alt="Free-form Color Retouching — Target"></a>
+<div class="demo"><h3><span>03</span>Free-form</h3>
+<a class="sample" href="compare/2-0.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/2-0.webp" alt="Example 3 — Source"></a>
+<a class="output" href="compare/2-5.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/2-5.webp" alt="Example 3 — UniColorEdit"></a>
+<details class="prompt"><summary title="View full prompt">Boost greens and yellows in summer light.</summary><p>“I&#x27;m aiming for a vibe that&#x27;s reminiscent of a vibrant summer afternoon. The colors need to be richer and more saturated, particularly boosting the yellows and greens to give it that sun-kissed look. It needs to be brighter without washing out the highlights, and maybe soften the shadows so it feels less harsh. It should feel natural and inviting, like a perfect day in the park. Also, the details on the flowers could use some sharpening.”</p></details>
 </div>
-<div class="demo"><h3><span>04</span>Reference-based Color Transfer</h3>
-<a class="sample" href="compare/3-0.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/3-0.webp" alt="Reference-based Color Transfer — Source"></a>
-<a class="sample" href="compare/3-6.webp" target="_blank" rel="noopener"><strong>Reference</strong><img width="500" height="500" src="compare/3-6.webp" alt="Reference-based Color Transfer — Reference"></a>
-<div class="prompt transfer"><strong>Prompt</strong><p>This is a color migration task. Please follow the color style of this reference image.</p></div>
-<a class="output" href="compare/3-5.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/3-5.webp" alt="Reference-based Color Transfer — UniColorEdit"></a>
-<a class="sample" href="compare/3-4.webp" target="_blank" rel="noopener"><strong>Target</strong><img width="500" height="500" src="compare/3-4.webp" alt="Reference-based Color Transfer — Target"></a>
+<div class="demo transfer"><h3><span>04</span>Color Transfer</h3>
+<a class="sample" href="compare/transfer-024-source.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/transfer-024-source.webp" alt="Example 4 — Source"></a>
+<a class="sample" href="compare/transfer-024-reference.webp" target="_blank" rel="noopener"><strong>Reference</strong><img width="500" height="500" src="compare/transfer-024-reference.webp" alt="Example 4 — Reference"></a>
+<a class="output" href="compare/transfer-024-output.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/transfer-024-output.webp" alt="Example 4 — UniColorEdit"></a>
+<details class="prompt"><summary title="View full prompt">Match the reference color style.</summary><p>“This is a color migration task. Please follow the color style of this reference image.”</p></details>
+</div>
+<div class="demo transfer"><h3><span>05</span>Color Transfer</h3>
+<a class="sample" href="compare/transfer-055-source.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/transfer-055-source.webp" alt="Example 5 — Source"></a>
+<a class="sample" href="compare/transfer-055-reference.webp" target="_blank" rel="noopener"><strong>Reference</strong><img width="500" height="500" src="compare/transfer-055-reference.webp" alt="Example 5 — Reference"></a>
+<a class="output" href="compare/transfer-055-output.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/transfer-055-output.webp" alt="Example 5 — UniColorEdit"></a>
+<details class="prompt"><summary title="View full prompt">Match the reference color style.</summary><p>“This is a color migration task. Please follow the color style of this reference image.”</p></details>
+</div>
+<div class="demo transfer"><h3><span>06</span>Color Transfer</h3>
+<a class="sample" href="compare/transfer-059-source.webp" target="_blank" rel="noopener"><strong>Source</strong><img width="500" height="500" src="compare/transfer-059-source.webp" alt="Example 6 — Source"></a>
+<a class="sample" href="compare/transfer-059-reference.webp" target="_blank" rel="noopener"><strong>Reference</strong><img width="500" height="500" src="compare/transfer-059-reference.webp" alt="Example 6 — Reference"></a>
+<a class="output" href="compare/transfer-059-output.webp" target="_blank" rel="noopener"><strong>UniColorEdit</strong><img width="500" height="500" src="compare/transfer-059-output.webp" alt="Example 6 — UniColorEdit"></a>
+<details class="prompt"><summary title="View full prompt">Match the reference color style.</summary><p>“This is a color migration task. Please follow the color style of this reference image.”</p></details>
 </div>
 </section>
 <section id="abstract"><h2>Abstract</h2><p> Photographic color grading plays a crucial role in visual aesthetics and stylistic expression, yet achieving professional-quality results requires substantial editing expertise. Recent diffusion models have made color editing more accessible through instruction-based color retouching and reference-based color transfer. However, these tasks are typically addressed separately, while naive joint training may introduce cross-task interference. To address these challenges, we propose <strong>UniColorEdit</strong>, a unified image editing framework built on a shared diffusion transformer (DiT) for both tasks. Specifically, we introduce <strong>Task-Routed Experts (TRE)</strong>, combining shared expert to learn transferable color priors with task-specific experts to capture distinct editing behaviors, enabling cross-task knowledge sharing while mitigating interference during supervised fine-tuning (SFT). Furthermore, we propose a color-aware extension of Group Relative Policy Optimization (GRPO), termed Color-GRPO, which constructs controlled color contrasts in a calibrated latent color subspace and assigns separate advantage estimates to color-related and residual directions. This enables targeted color optimization, improving color fidelity and perceptual quality while enhancing alignment with human preferences. We also construct <strong>UniColor-300K</strong>, a large-scale training dataset, and introduce <strong>UniColorEval-2K</strong>, a benchmark covering both tasks. Extensive experiments demonstrate that UniColorEdit achieves state-of-the-art overall performance across instruction-based color retouching and reference-based color transfer. Both datasets will be publicly released to facilitate future research. </p></section>
@@ -209,7 +218,7 @@ el('copy').onclick=async function(){
  catch{getSelection().selectAllChildren(el('bib'));this.textContent='Selected · Copy manually'}
  setTimeout(()=>this.textContent='Copy BibTeX',2200)
 }
-</script><script src="examples.js"></script>
+</script><script src="examples.js?v=6"></script>
 <script src="composition-data.js"></script>
 <script src="composition.js"></script>
 </body></html>

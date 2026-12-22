@@ -3,7 +3,7 @@
   const examples = document.querySelectorAll('#compare .demo')
   for (const row of examples) {
     const title = row.querySelector('h3')
-    const name = title.lastChild.textContent
+    const name = title.textContent
     const source = row.querySelector('.sample img')
     const link = row.querySelector('.output')
     const result = link.querySelector('img')
@@ -101,6 +101,6 @@
   }
   const tip = document.createElement('p')
   tip.className = 'demo-tip'
-  tip.textContent = 'Drag across a UniColorEdit image to compare it with the source. Select the blue label to open the full result.'
+  tip.textContent = 'Drag a result to compare it with the source. Expand a caption for the full prompt.'
   document.querySelector('#compare').prepend(tip)
 })()
