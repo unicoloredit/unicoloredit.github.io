@@ -55,7 +55,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 .matrix img{min-width:880px}
 #results figcaption{margin-top:8px}
 #results figcaption b{color:#215fa8}
-#cite{margin-bottom:0}
+#results{margin-bottom:0}
 @media(max-width:760px){
  .demo{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:center;padding:23px 0}
  .demo .prompt{grid-column:span 1;padding:0}
@@ -75,11 +75,29 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 .dataset p{max-width:none;line-height:1.65;font-size:17px}
 .dataset+.dataset{margin-top:32px;padding-top:25px;border-top:1px solid #e1e6ed}
 @media(max-width:600px){.dataset p{font-size:16px}.dataset h3{gap:6px 10px}}
+.demo h3{display:flex;align-items:center;gap:10px}
+.demo h3 span{margin:0}
+.demo .play-edit{margin-left:auto;padding:7px 13px;min-width:90px;white-space:nowrap;font-size:13px;color:#205a99;background:#f3f8ff;border:1px solid #cbdcf0}
+.demo .play-edit:hover{background:#e4effe}
+.demo .output{min-width:0;text-align:center}
+.demo .output a{display:inline-block}
+.demo .output a:hover{text-decoration:underline}
+.demo .output a strong:after{content:" ↗";font-size:11px}
+.demo .wipe{position:relative;isolation:isolate;aspect-ratio:1;border-radius:9px;overflow:hidden;box-shadow:0 0 0 2px #3474ba;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+.demo .wipe:focus-visible{outline:3px solid #193962;outline-offset:4px}
+.demo .wipe img{pointer-events:none;position:absolute;inset:0;display:block;width:100%;height:100%;box-shadow:none}
+.wipe img:last-of-type{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.wipe:before,.wipe:after{position:absolute;pointer-events:none;z-index:1;content:"";left:var(--split);background:white;box-shadow:0 1px 5px #0005;transform:translateX(-50%)}
+.wipe:before{top:0;width:2px;height:100%}
+.wipe:after{content:"‹ ›";left:clamp(15px,var(--split),100% - 15px);top:calc(50% - 15px);width:30px;line-height:30px;color:#15375b;font-weight:bold;border-radius:50%}
+.wipe[aria-valuenow="100"]:not(:hover):not(:focus-visible):after{opacity:0}
+#compare .demo-tip{text-align:center;color:#52647a;font-size:14px;margin:8px auto}
+@media(max-width:560px){.demo h3{font-size:16px;gap:7px}.demo .play-edit{font-size:12px;padding:8px;min-width:75px}}
 </style>
 <link rel="stylesheet" href="composition.css">
 <meta name="description" content="Explore UniColorEdit through visual comparisons and the UniColor-300K dataset on instruction-based retouching and reference-based color transfer.">
 <meta property="og:image" content="https://unicoloredit.github.io/compare/0-5.webp">
-<body><nav><b><i></i>UniColorEdit</b><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#benchmark">Datasets</a><a href="#cite">BibTeX</a><a href="#results">Results</a></nav>
+<body><nav><b><i></i>UniColorEdit</b><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#benchmark">Datasets</a><a href="#results">Results</a><a href="#cite">BibTeX</a></nav>
 <main><header><h1>Uni<em>Color</em>Edit<strong>Unified Image Color Editing with Task-Routed Experts and Color-Aware Policy Optimization</strong></h1>
 <div class="authors"><span>Zhongyuan Zhang<sup>1</sup></span> <span>Chenxi Xia<sup>2</sup></span> <span>Zeyu Liu<sup>3</sup></span> <span>Yifei Zhao<sup>1</sup></span> <span>Yiwei Xie<sup>4</sup></span> <span>Bahetiyaer Bare<sup>5</sup></span> <span>Wansen Feng<sup>5</sup></span> <span>Han Zhang<sup>1</sup></span> <span>Yinsheng Li<sup>1†</sup></span></div>
 <div class="aff">¹ Fudan University &nbsp; ² Zhejiang University &nbsp; ³ Shanghai Jiao Tong University<br>
@@ -165,11 +183,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 <p>UniColorEval-2K contains 1,000 retouching examples and 1,000 color transfer examples. Each source and target pair comes with a text instruction for retouching or a reference image for color transfer. The benchmark dataset is available <a style="color:#215fa8;text-decoration:underline" href="https://huggingface.co/datasets/zhang11122/UniColorEdit_Eval" target="_blank" rel="noopener">on Hugging Face</a>.</p>
 </div>
 </section>
-<section id="cite"><h2>BibTeX</h2><pre id="bib">@misc{zhangUniColorEdit,
-  title = {{UniColorEdit: Unified Image Color Editing with Task-Routed Experts and Color-Aware Policy Optimization}},
-  author = {Zhongyuan Zhang and Chenxi Xia and Zeyu Liu and Yifei Zhao and Yiwei Xie and Bahetiyaer Bare and Wansen Feng and Han Zhang and Yinsheng Li},
-  url = {https://unicoloredit.github.io/}
-}</pre><button id="copy">Copy BibTeX</button></section><section id="results">
+<section id="results">
 <h2>Results</h2>
 <figure>
 <h3>Instruction-based Color Retouching</h3>
@@ -181,7 +195,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 <a class="matrix" href="fig4.webp" target="_blank" rel="noopener"><img loading="lazy" width="2359" height="1254" src="fig4.webp" alt="Four color transfer examples comparing UniColorEdit with Nano Banana 2, Seedream 4.5, ModFlows, ACETone and SA-LUT"></a>
 <figcaption><b>UniColorEdit (Ours)</b> appears in the fourth column. The first two rows pair similar scenes. The last two transfer colors between portraits and landscapes. <a href="fig4.webp" target="_blank" rel="noopener">Full size ↗</a></figcaption>
 </figure>
-</section></main>
+</section>
+<section id="cite"><h2>BibTeX</h2><pre id="bib">@misc{zhangUniColorEdit,
+  title = {{UniColorEdit: Unified Image Color Editing with Task-Routed Experts and Color-Aware Policy Optimization}},
+  author = {Zhongyuan Zhang and Chenxi Xia and Zeyu Liu and Yifei Zhao and Yiwei Xie and Bahetiyaer Bare and Wansen Feng and Han Zhang and Yinsheng Li},
+  url = {https://unicoloredit.github.io/}
+}</pre><button id="copy">Copy BibTeX</button></section></main>
 <footer><b>UniColorEdit</b><a href="#">Back to top ↑</a></footer>
 <script>
 const el=id=>document.getElementById(id)
@@ -190,6 +209,7 @@ el('copy').onclick=async function(){
  catch{getSelection().selectAllChildren(el('bib'));this.textContent='Selected · Copy manually'}
  setTimeout(()=>this.textContent='Copy BibTeX',2200)
 }
-</script><script src="composition-data.js"></script>
+</script><script src="examples.js"></script>
+<script src="composition-data.js"></script>
 <script src="composition.js"></script>
 </body></html>
