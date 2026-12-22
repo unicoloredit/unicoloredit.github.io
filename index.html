@@ -24,12 +24,10 @@ figcaption a{color:#215fa8;white-space:nowrap}
 section,#benchmark{margin:44px auto 0;padding:42px 0 0;border-color:#e6e9ee}
 h2{text-align:center;font-size:clamp(29px,4vw,39px);margin:0 0 20px;letter-spacing:-.04em}
 section>p{margin:12px auto;line-height:1.68;font-size:17px;color:#3b4251}
-#hero{max-width:970px}#study figure{max-width:740px}
+#hero{max-width:970px}
 #examples{max-width:920px;margin:28px auto}
-.switch{text-align:center}.switch button{margin:4px}.switch [aria-pressed=true]{background:#245da1;color:white}
-.table{overflow:auto;max-width:810px;margin:25px auto}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:12px;border-bottom:1px solid #e3e6ea}th:first-child,td:first-child{text-align:left}tbody tr:nth-child(even){color:#174e8a;background:#eff6ff;font-weight:bold}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;border-radius:14px;font:14px/1.65 monospace}#cite{max-width:880px;text-align:center;margin-bottom:55px}pre{text-align:left}
-@media(max-width:680px){.authors{font-size:15px}.aff{font-size:12px}nav a:last-child{display:none}.links a{padding:9px 13px;font-size:14px}section>p{font-size:16px}th,td{padding:8px;font-size:14px}}
+@media(max-width:680px){.authors{font-size:15px}.aff{font-size:12px}nav a:last-child{display:none}.links a{padding:9px 13px;font-size:14px}section>p{font-size:16px}}
 #compare{text-align:center;margin:14px auto 46px;padding:24px 0 0;border:0}
 #compare h2{font-size:clamp(24px,3vw,34px);margin-bottom:12px}
 #guidance{display:flex;align-items:center;justify-content:center;gap:12px;min-height:84px;color:#37445c}
@@ -50,9 +48,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 #choices [aria-pressed=true]{border-color:#2862b2}
 #compare[aria-busy=true] #panes span{visibility:hidden}
 </style>
-<meta name="description" content="Explore UniColorEdit through visual comparisons, interactive benchmark pairs and experiments on instruction-based retouching and reference-based color transfer.">
+<meta name="description" content="Explore UniColorEdit through interactive model comparisons and benchmark pairs on instruction-based retouching and reference-based color transfer.">
 <meta property="og:image" content="https://unicoloredit.github.io/fig1.webp">
-<body><nav><b><i></i>UniColorEdit</b><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#benchmark">Dataset</a><a href="#cite">BibTeX</a></nav>
+<body><nav><b><i></i>UniColorEdit</b><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#benchmark">Dataset</a><a href="#cite">BibTeX</a></nav>
 <main><header><h1>Uni<em>Color</em>Edit<strong>Unified Image Color Editing with Task-Routed Experts and Color-Aware Policy Optimization</strong></h1>
 <div class="authors"><span>Zhongyuan Zhang<sup>1</sup></span> <span>Chenxi Xia<sup>2</sup></span> <span>Zeyu Liu<sup>3</sup></span> <span>Yifei Zhao<sup>1</sup></span> <span>Yiwei Xie<sup>4</sup></span> <span>Bahetiyaer Bare<sup>5</sup></span> <span>Wansen Feng<sup>5</sup></span> <span>Han Zhang<sup>1</sup></span> <span>Yinsheng Li<sup>1†</sup></span></div>
 <div class="aff">¹ Fudan University &nbsp; ² Zhejiang University &nbsp; ³ Shanghai Jiao Tong University<br>
@@ -72,19 +70,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 <figure><a href="fig2.webp" target="_blank" rel="noopener" title="Open full-size figure"><img src="fig2.webp" width="2610" height="1066" alt="Unified diffusion transformer, expert routing and Color GRPO training diagram" loading="lazy"></a><figcaption><b>Training pipeline.</b> The left panel follows both inputs through the model. The right panels detail expert selection and policy optimization. <a href="fig2.webp" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure>
 <p><b>Task-Routed Experts.</b> Each edit activates a shared LoRA expert and one specialist. Both tasks teach the shared expert about color, while each specialist learns how to interpret its own type of guidance.</p>
 <p><b>Color-GRPO.</b> The training procedure generates controlled variations in a latent color space. It estimates advantages separately for color changes and for the remaining directions, so the model can refine the palette while preserving scene details.</p></section>
-<section id="results"><h2>Visual comparisons</h2>
-<div class="switch"><button aria-pressed="true">Text retouching</button><button aria-pressed="false">Reference transfer</button></div>
-<div class="panel"><figure><a href="fig3.webp" target="_blank" rel="noopener" title="Open full-size figure"><img src="fig3.webp" width="2239" height="921" alt="Retouching comparisons for a film look, purple brightness and hue adjustment" loading="lazy"></a><figcaption><b>Text retouching.</b> Compare the third column with the target. Look at the shadows in the forest and the colors of the clouds. <a href="fig3.webp" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure></div>
-<div class="panel" hidden><figure><a href="fig4.webp" target="_blank" rel="noopener" title="Open full-size figure"><img src="fig4.webp" width="2359" height="1254" alt="Portrait and landscape color transfer in four source and reference combinations" loading="lazy"></a><figcaption><b>Reference transfer.</b> The fourth column shows UniColorEdit. The last two rows pair portraits with landscapes to test transfer across different subjects. <a href="fig4.webp" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure></div></section>
-<section><h2>Image quality after policy optimization</h2>
-<p>On both tasks, Color-GRPO improves all three no-reference image quality scores over Flow GRPO. Lower NIQE and higher MUSIQ and MANIQA indicate better quality.</p>
-<div class="table"><table><thead><tr><th>Task</th><th>Policy training</th><th>NIQE ↓</th><th>MUSIQ ↑</th><th>MANIQA ↑</th></tr></thead>
-<tbody><tr><td>Retouching</td><td>Flow GRPO</td><td>4.2035</td><td>61.3551</td><td>0.3525</td></tr>
-<tr><td>Retouching</td><td>Color-GRPO</td><td>4.0760</td><td>62.6800</td><td>0.3641</td></tr>
-<tr><td>Transfer</td><td>Flow GRPO</td><td>3.8401</td><td>62.7791</td><td>0.3564</td></tr>
-<tr><td>Transfer</td><td>Color-GRPO</td><td>3.8050</td><td>63.6300</td><td>0.3630</td></tr></tbody></table></div></section>
-<section id="study"><h2>User study</h2><p>35 participants each evaluated five randomly assigned cases per task from a pool of 20 retouching and 20 transfer cases. With the target image as a guide, they compared UniColorEdit against six retouching methods and seven transfer methods.</p>
-<figure><a href="fig5.webp" target="_blank" rel="noopener" title="Open full-size figure"><img src="fig5.webp" width="2692" height="2034" alt="Preference shares for content consistency, color fidelity, aesthetic appeal and image quality" loading="lazy"></a><figcaption>UniColorEdit received the highest preference share on all four criteria in both tasks. <a href="fig5.webp" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure></section>
 <section id="benchmark"><h2>Explore UniColorEval-2K</h2><p>The benchmark contains 1,000 text-guided edits and 1,000 reference-guided edits. Drag the divider to inspect the source and target photographs from the dataset.</p><div id="examples"><div id="scene"><img id="right" alt="Benchmark target"><img id="left" alt="Source image"><span class="tag">Source</span><span class="tag end">Target</span><img id="ref" alt="Style reference"><span id="rl" class="tag refLabel">Reference</span><div id="bar"></div><input id="slide" type="range" value="43" aria-label="Compare source and benchmark target"></div>
 <div id="film"></div><div class="row"><div aria-live="polite"><small id="number"></small><p id="desc"></p></div><div><button id="zs">Reference</button> <button id="ts">Text</button></div></div>
 <p style="color:#646569;font-size:14px;margin-top:13px">Drag the divider to compare each input with its benchmark target. Targets are dataset examples, not model predictions.</p></div>
@@ -105,10 +90,6 @@ buttons.forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-
 for(const t of ['ts','zs'])el(t).classList.toggle('active',s.task.toLowerCase()===t)}
 el('slide').oninput=e=>el('scene').style.setProperty('--cut',e.target.value+'%');el('ts').onclick=()=>show(5);el('zs').onclick=()=>show(0);show(0)
 
-document.querySelectorAll('.switch button').forEach((button,i)=>button.onclick=()=>{
- document.querySelectorAll('.panel').forEach((panel,j)=>panel.hidden=i!==j)
- document.querySelectorAll('.switch button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
-})
 el('copy').onclick=async function(){
  try{await navigator.clipboard.writeText(el('bib').textContent);this.textContent='Copied'}
  catch{getSelection().selectAllChildren(el('bib'));this.textContent='Selected · Copy manually'}
