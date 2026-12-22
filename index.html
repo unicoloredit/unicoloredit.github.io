@@ -113,9 +113,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 .wipe:after{content:"‹ ›";left:clamp(19px,var(--split),100% - 19px);top:calc(50% - 19px);width:38px;line-height:38px;color:#15375b;font-weight:bold;border-radius:50%}
 #compare .demo-tip{text-align:center;color:#52647a;font-size:14px;margin:8px auto}
 @media(max-width:560px){.demo h3{font-size:16px;gap:7px}.demo .play-edit{font-size:12px;padding:8px;min-width:75px}}
-#compare{position:relative;left:50%;transform:translateX(-50%);width:min(92vw,1200px);max-width:none;margin:15px 0 28px;padding:0;border:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(20px,3vw,42px);align-items:start}
+#compare{position:relative;left:50%;transform:translateX(-50%);width:min(83vw,1080px);max-width:none;margin:15px 0 28px;padding:0;border:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(20px,3vw,42px);align-items:start}
+@media(min-width:701px) and (max-width:900px){#compare{width:90vw}#compare .demo h3{font-size:16px;column-gap:6px;min-height:44px}}
 @media(max-width:700px){
- #compare{grid-template-columns:minmax(0,1fr);max-width:530px;gap:24px}
+ #compare{grid-template-columns:minmax(0,1fr);width:88vw;max-width:490px;gap:24px}
  #compare .demo-tip{font-size:13px}
  .split-view a{font-size:12px}
  .split-view .inset-ref{font-size:11px;min-width:76px}
