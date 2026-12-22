@@ -135,6 +135,6 @@
   }
   const tip = document.createElement('p')
   tip.className = 'demo-tip'
-  tip.textContent = 'Drag the divider to compare the source on the left with UniColorEdit on the right.'
+  tip.textContent = 'Drag the divider to compare the source with UniColorEdit. Transfer titles show reference → source.'
   document.querySelector('#compare').prepend(tip)
 })()

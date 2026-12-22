@@ -26,10 +26,37 @@ section>p{margin:12px auto;line-height:1.68;font-size:17px;color:#3b4251}
 
 pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;border-radius:14px;font:14px/1.65 monospace}#cite{max-width:880px;text-align:center;margin-bottom:55px}pre{text-align:left}
 @media(max-width:680px){.authors{font-size:15px}.aff{font-size:12px}nav a[href="#cite"]{display:none}.links a{padding:9px 13px;font-size:14px}section>p{font-size:16px}}
-.method-columns{display:grid;grid-template-columns:1fr 1fr;gap:clamp(25px,4vw,56px);max-width:980px;margin:32px auto 0}
-.method-columns>div{border-top:3px solid #517eb4;padding-top:16px}
-.method-columns>div+div{border-color:#b26088}
-.method-columns p{font-size:16px;line-height:1.68}
+#method{max-width:1080px}
+#method h2{margin-bottom:13px}
+#method .method-intro{max-width:670px;margin:0 auto;text-align:center;font-size:clamp(16px,1.5vw,18px);line-height:1.58;text-wrap:balance;color:#4c586a}
+#method .architecture{margin:29px auto 26px}
+#method figure a,.method-detail{position:relative;overflow:hidden}
+#method figure a{display:block}
+#method img{display:block;cursor:zoom-in;width:100%;height:auto}
+.method-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.method-columns>div{padding:24px 27px 25px;border-radius:16px}
+.expert-stage{background:#f2f7fd}
+.color-stage{background:#f7f4fc}
+.method-columns h3{display:flex;align-items:center;gap:11px;margin:0 0 11px;font-size:clamp(20px,1.7vw,23px);letter-spacing:-.035em;line-height:1.25}
+.method-columns svg{height:28px;width:28px;flex:none;color:#326da9}
+#method .method-columns p{font-size:16px;line-height:1.65;color:#39475d;margin:0}
+.method-detail{display:none}
+@media(max-width:760px){
+ #method h2{font-size:clamp(25px,6.8vw,32px)}
+ #method .architecture{max-width:330px;margin:22px auto}
+ #method .architecture a{aspect-ratio:896/1066}
+ #method .architecture img{width:291.295%;max-width:none}
+ .method-columns{grid-template-columns:1fr;gap:18px}
+ .method-columns>div{padding:18px}
+ .method-columns h3{font-size:20px}
+ .method-detail{display:block;margin:16px 0 12px;border-radius:7px;background:white}
+ #method .method-detail img{position:absolute;width:152.275%;max-width:none;right:0}
+ .routing{aspect-ratio:1714/370}
+ .routing img{top:0}
+ .policy{aspect-ratio:1714/696}
+ .policy img{bottom:0}
+ #method .method-columns p{font-size:15.5px}
+}
 #benchmark figure{max-width:930px;margin:22px auto 0}
 #benchmark p strong{color:#223458}
 #compare .demo-tip{grid-column:1/-1;margin:5px auto 0;font-size:14px}
@@ -128,6 +155,15 @@ html:has(#large-edit[open]){overflow:hidden}
 @media(max-width:680px){.links button:disabled{padding:8px 14px}}
 @media(prefers-reduced-motion:reduce){.rainbow{animation:none}}
 @media(forced-colors:active),print{.rainbow{animation:none;color:CanvasText;background:none}}
+.demo h3,#large-edit .demo h3{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto;column-gap:9px;row-gap:4px}
+.demo h3 .task{grid-column:1;grid-row:1;font-size:12px;line-height:1.4;font-weight:600;text-transform:uppercase;letter-spacing:.075em;color:#34659c}
+.demo.transfer h3 .task{color:#865080}
+.demo h3 .play-edit{grid-column:2;grid-row:1/3}
+.demo h3 .enlarge{grid-column:3;grid-row:1/3}
+@media(max-width:430px){
+ .demo h3 .task{font-size:11px;letter-spacing:.045em}
+ .demo h3,#large-edit .demo h3{column-gap:6px}
+}
 </style>
 <link rel="stylesheet" href="composition.css">
 <meta name="description" content="Explore UniColorEdit through visual comparisons and the UniColor-300K dataset on instruction-based retouching and reference-based color transfer.">
@@ -139,7 +175,7 @@ html:has(#large-edit[open]){overflow:hidden}
 ⁴ Huazhong University of Science and Technology &nbsp; ⁵ vivo BlueImage Lab, vivo Mobile Communication Co., Ltd.<br>† Corresponding author</div>
 <div class="links"><a href="#compare">Examples ↓</a><a href="https://github.com/zzy1230608/UniColorEdit">Code · Private ↗</a><a href="https://huggingface.co/datasets/zhang11122/UniColorEdit_Eval">Dataset · Private ↗</a><button type="button" disabled title="Model link coming soon">Models</button><button type="button" disabled title="arXiv link coming soon">arXiv</button></div></header>
 <section id="compare" aria-label="Six interactive color editing examples">
-<div class="demo"><h3><span>01</span>Parametric</h3>
+<div class="demo"><h3><span class="task">01 · Color Retouching</span>Parametric</h3>
 <div class="split-view">
 <div class="wipe"><img width="500" height="500" src="compare/0-5.webp" alt="Example 1 — UniColorEdit"><img width="500" height="500" src="compare/0-0.webp" alt="Example 1 — Source"></div>
 <a class="before-tag" href="compare/0-0.webp" target="_blank" rel="noopener" title="Open source image">Source</a>
@@ -147,7 +183,7 @@ html:has(#large-edit[open]){overflow:hidden}
 </div>
 <p class="prompt">“Increase image hue by 50%”</p>
 </div>
-<div class="demo"><h3><span>02</span>Stylized</h3>
+<div class="demo"><h3><span class="task">02 · Color Retouching</span>Stylized</h3>
 <div class="split-view">
 <div class="wipe"><img width="500" height="500" src="compare/1-5.webp" alt="Example 2 — UniColorEdit"><img width="500" height="500" src="compare/1-0.webp" alt="Example 2 — Source"></div>
 <a class="before-tag" href="compare/1-0.webp" target="_blank" rel="noopener" title="Open source image">Source</a>
@@ -155,7 +191,7 @@ html:has(#large-edit[open]){overflow:hidden}
 </div>
 <p class="prompt">“Golden hour”</p>
 </div>
-<div class="demo"><h3><span>03</span>Free-form</h3>
+<div class="demo"><h3><span class="task">03 · Color Retouching</span>Free-form Prompt</h3>
 <div class="split-view">
 <div class="wipe"><img width="500" height="500" src="compare/2-5.webp" alt="Example 3 — UniColorEdit"><img width="500" height="500" src="compare/2-0.webp" alt="Example 3 — Source"></div>
 <a class="before-tag" href="compare/2-0.webp" target="_blank" rel="noopener" title="Open source image">Source</a>
@@ -163,7 +199,7 @@ html:has(#large-edit[open]){overflow:hidden}
 </div>
 <details class="prompt"><summary title="View full prompt">Boost greens and yellows in summer light.</summary><p>“I&#x27;m aiming for a vibe that&#x27;s reminiscent of a vibrant summer afternoon. The colors need to be richer and more saturated, particularly boosting the yellows and greens to give it that sun-kissed look. It needs to be brighter without washing out the highlights, and maybe soften the shadows so it feels less harsh. It should feel natural and inviting, like a perfect day in the park. Also, the details on the flowers could use some sharpening.”</p></details>
 </div>
-<div class="demo transfer"><h3><span>04</span>Color Transfer</h3>
+<div class="demo transfer"><h3><span class="task">04 · Color Transfer</span>Portrait → Portrait</h3>
 <div class="split-view">
 <div class="wipe"><img width="500" height="500" src="compare/transfer-024-output.webp" alt="Example 4 — UniColorEdit"><img width="500" height="500" src="compare/transfer-024-source.webp" alt="Example 4 — Source"></div>
 <a class="before-tag" href="compare/transfer-024-source.webp" target="_blank" rel="noopener" title="Open source image">Source</a>
@@ -171,7 +207,7 @@ html:has(#large-edit[open]){overflow:hidden}
 <a class="inset-ref" href="compare/transfer-024-reference.webp" target="_blank" rel="noopener" title="Open reference image"><img width="500" height="500" src="compare/transfer-024-reference.webp" alt="Example 4 — Reference"><span>Reference</span></a></div>
 <details class="prompt"><summary title="View full prompt">Match the reference color style.</summary><p>“This is a color migration task. Please follow the color style of this reference image.”</p></details>
 </div>
-<div class="demo transfer"><h3><span>05</span>Color Transfer</h3>
+<div class="demo transfer"><h3><span class="task">05 · Color Transfer</span>Pet → Street Scene</h3>
 <div class="split-view">
 <div class="wipe"><img width="500" height="500" src="compare/transfer-055-output.webp" alt="Example 5 — UniColorEdit"><img width="500" height="500" src="compare/transfer-055-source.webp" alt="Example 5 — Source"></div>
 <a class="before-tag" href="compare/transfer-055-source.webp" target="_blank" rel="noopener" title="Open source image">Source</a>
@@ -179,7 +215,7 @@ html:has(#large-edit[open]){overflow:hidden}
 <a class="inset-ref" href="compare/transfer-055-reference.webp" target="_blank" rel="noopener" title="Open reference image"><img width="500" height="500" src="compare/transfer-055-reference.webp" alt="Example 5 — Reference"><span>Reference</span></a></div>
 <details class="prompt"><summary title="View full prompt">Match the reference color style.</summary><p>“This is a color migration task. Please follow the color style of this reference image.”</p></details>
 </div>
-<div class="demo transfer"><h3><span>06</span>Color Transfer</h3>
+<div class="demo transfer"><h3><span class="task">06 · Color Transfer</span>Architecture → Portrait</h3>
 <div class="split-view">
 <div class="wipe"><img width="500" height="500" src="compare/transfer-059-output.webp" alt="Example 6 — UniColorEdit"><img width="500" height="500" src="compare/transfer-059-source.webp" alt="Example 6 — Source"></div>
 <a class="before-tag" href="compare/transfer-059-source.webp" target="_blank" rel="noopener" title="Open source image">Source</a>
@@ -189,11 +225,27 @@ html:has(#large-edit[open]){overflow:hidden}
 </div>
 </section>
 <section id="abstract"><h2>Abstract</h2><p> Photographic color grading plays a crucial role in visual aesthetics and stylistic expression, yet achieving professional-quality results requires substantial editing expertise. Recent diffusion models have made color editing more accessible through instruction-based color retouching and reference-based color transfer. However, these tasks are typically addressed separately, while naive joint training may introduce cross-task interference. To address these challenges, we propose <strong>UniColorEdit</strong>, a unified image editing framework built on a shared diffusion transformer (DiT) for both tasks. Specifically, we introduce <strong>Task-Routed Experts (TRE)</strong>, combining shared expert to learn transferable color priors with task-specific experts to capture distinct editing behaviors, enabling cross-task knowledge sharing while mitigating interference during supervised fine-tuning (SFT). Furthermore, we propose a color-aware extension of Group Relative Policy Optimization (GRPO), termed Color-GRPO, which constructs controlled color contrasts in a calibrated latent color subspace and assigns separate advantage estimates to color-related and residual directions. This enables targeted color optimization, improving color fidelity and perceptual quality while enhancing alignment with human preferences. We also construct <strong>UniColor-300K</strong>, a large-scale training dataset, and introduce <strong>UniColorEval-2K</strong>, a benchmark covering both tasks. Extensive experiments demonstrate that UniColorEdit achieves state-of-the-art overall performance across instruction-based color retouching and reference-based color transfer. Both datasets will be publicly released to facilitate future research. </p></section>
-<section id="method"><h2>How UniColorEdit works</h2>
-<p>Both tasks start with a source photograph. A text instruction describes the desired change for retouching, while a second photograph supplies the palette for color transfer.</p>
-<figure><a href="fig2.webp" target="_blank" rel="noopener" title="Open full-size figure"><img src="fig2.webp" width="2610" height="1066" alt="Unified diffusion transformer, expert routing and Color GRPO training diagram" loading="lazy"></a><figcaption><b>Training pipeline.</b> The left panel follows both inputs through the model. The right panels detail expert selection and policy optimization. <a href="fig2.webp" target="_blank" rel="noopener">Full size ↗</a></figcaption></figure>
-<div class="method-columns"><div><h3>Task-Routed Experts</h3><p>Each edit activates a shared LoRA expert and one specialist. Both tasks teach the shared expert about color, while each specialist learns how to interpret its own type of guidance.</p>
-</div><div><h3>Color-GRPO</h3><p>The training procedure generates controlled variations in a latent color space. It estimates advantages separately for color changes and for the remaining directions, so the model can refine the palette while preserving scene details.</p></div></div></section>
+<section id="method" aria-labelledby="method-title">
+  <h2 id="method-title">How UniColorEdit works</h2>
+  <p class="method-intro">One diffusion transformer edits a source photo using either a text instruction or the colors of a reference image.</p>
+  <figure class="architecture">
+    <a href="fig2.webp" target="_blank" rel="noopener" aria-label="Open the full UniColorEdit architecture diagram">
+      <img width="2610" height="1066" src="fig2.webp" alt="Text and reference inputs pass through separate encoders into a shared diffusion transformer with task-routed experts." loading="lazy">
+    </a>
+  </figure>
+  <div class="method-columns">
+    <div class="expert-stage">
+      <h3><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M16 10v12M5 22v-7h22v7"/><rect x="12" y="3" width="8" height="7" rx="2"/><rect x="2" y="22" width="6" height="6" rx="1.5"/><rect x="13" y="22" width="6" height="6" rx="1.5"/><rect x="24" y="22" width="6" height="6" rx="1.5"/></svg>Task-Routed Experts</h3>
+      <a class="method-detail routing" href="fig2.webp" target="_blank" rel="noopener" aria-label="Open the full diagram to inspect expert routing"><img src="fig2.webp" alt="The router selects a shared expert and a task-specific expert." loading="lazy"></a>
+      <p>Each edit uses two LoRA experts. A shared expert learns color adjustments across both tasks. A specialist interprets either the text instruction or the reference image.</p>
+    </div>
+    <div class="color-stage">
+      <h3><svg viewBox="0 0 32 32" fill="none" stroke-width="2.2" aria-hidden="true"><circle cx="16" cy="11" r="8" stroke="#c64f73"/><circle cx="10.8" cy="20" r="8" stroke="#3779bb"/><circle cx="21.2" cy="20" r="8" stroke="#8e5dc5"/></svg>Color-GRPO</h3>
+      <a class="method-detail policy" href="fig2.webp" target="_blank" rel="noopener" aria-label="Open the full diagram to inspect Color-GRPO"><img src="fig2.webp" alt="Color-GRPO scores color variations and residual changes separately." loading="lazy"></a>
+      <p>During training, Color-GRPO compares controlled color variations. It estimates advantages separately for color and residual changes to improve color fidelity while preserving scene details.</p>
+    </div>
+  </div>
+</section>
 <section id="benchmark">
 <h2>Datasets</h2>
 <div class="dataset">
@@ -267,7 +319,7 @@ el('copy').onclick=async function(){
  catch{getSelection().selectAllChildren(el('bib'));this.textContent='Selected · Copy manually'}
  setTimeout(()=>this.textContent='Copy BibTeX',2200)
 }
-</script><script src="examples.js?v=8"></script>
+</script><script src="examples.js?v=9"></script>
 <script src="composition-data.js"></script>
 <script src="composition.js"></script>
 </body></html>
