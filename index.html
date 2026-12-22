@@ -76,6 +76,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 .dataset+.dataset{margin-top:32px;padding-top:25px;border-top:1px solid #e1e6ed}
 @media(max-width:600px){.dataset p{font-size:16px}.dataset h3{gap:6px 10px}}
 </style>
+<link rel="stylesheet" href="composition.css">
 <meta name="description" content="Explore UniColorEdit through visual comparisons and the UniColor-300K dataset on instruction-based retouching and reference-based color transfer.">
 <meta property="og:image" content="https://unicoloredit.github.io/compare/0-5.webp">
 <body><nav><b><i></i>UniColorEdit</b><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#benchmark">Datasets</a><a href="#cite">BibTeX</a><a href="#results">Results</a></nav>
@@ -122,11 +123,46 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;background:#f4f6f9;
 <div class="dataset">
 <h3>UniColor-300K <span>Training set</span></h3>
 <p>UniColor-300K contains over 305,000 training examples. Instruction-based color retouching accounts for 38.1% of the dataset and reference-based color transfer for 61.9%.</p>
-<figure><a href="data-construct.webp" target="_blank" rel="noopener" title="Open full-size dataset diagram"><img src="data-construct.webp" width="2054" height="1893" loading="lazy" alt="UniColor-300K training examples by task, editing operation and image pairing, surrounded by examples A through M"></a></figure>
+<div id="explorer">
+  <div class="chart-side">
+    <div class="chart-map">
+      <img width="2054" height="1893" src="data-construct.webp" loading="lazy" alt="UniColor-300K. Red to pink sectors show retouching. Blue to purple sectors show color transfer. Examples A through M surround the chart.">
+      <svg id="wheel" viewBox="237.4 -0.1 736.5 678.85" aria-hidden="true" preserveAspectRatio="none">
+        <defs>
+          <image id="plate" x="237.4" y="-0.1" width="736.5" height="678.85" preserveAspectRatio="none" href="data-construct.webp"/>
+          <clipPath id="crop-sector"><path/></clipPath>
+        </defs>
+        <g id="lit" pointer-events="none">
+          <rect x="230" y="-1" width="750" height="685" fill="#fff" opacity=".65"/>
+          <g id="slice"><use href="#plate" clip-path="url(#crop-sector)"/><path id="rim" fill="none" stroke-width="1.7"/></g>
+          <g id="samples-lit"></g>
+        </g>
+        <g id="zones" fill="transparent"></g>
+      </svg>
+    </div>
+    <div class="chart-help"><span>Hover to explore. Click or tap to pin. Press Esc to reset.</span> <a href="data-construct.webp" target="_blank" rel="noopener">Full size ↗</a></div>
+  </div>
+  <aside id="inspect" aria-label="Dataset details">
+    <div class="inspect-tools">
+      <select aria-label="Explore a dataset category" id="sector"><option value="">All categories</option></select>
+      <button type="button" id="unpin">Reset</button>
+    </div>
+    <div id="stats" aria-live="polite">
+      <span id="family">Training set</span>
+      <h4 id="sector-title">UniColor-300K</h4>
+      <div class="numbers"><strong id="total">305,845</strong> samples <b id="ratio">100%</b></div>
+    </div>
+    <div id="examples-label"></div>
+    <div id="sample-pictures"></div>
+    <p id="sample-text"></p>
+    <div id="letter-picks" aria-label="Examples A through M"></div>
+  </aside>
+</div>
+<p class="wheel-note">Percentages use all 305,845 training samples. The transfer total includes five landscape-to-portrait pairs without a separate slice. Examples A–M illustrate the tasks.</p>
 </div>
 <div class="dataset">
 <h3>UniColorEval-2K <span>Benchmark</span></h3>
-<p>UniColorEval-2K contains 1,000 retouching examples and 1,000 color transfer examples. Each source and target pair comes with a text instruction for retouching or a reference image for color transfer.</p>
+<p>UniColorEval-2K contains 1,000 retouching examples and 1,000 color transfer examples. Each source and target pair comes with a text instruction for retouching or a reference image for color transfer. The benchmark dataset is available <a style="color:#215fa8;text-decoration:underline" href="https://huggingface.co/datasets/zhang11122/UniColorEdit_Eval" target="_blank" rel="noopener">on Hugging Face</a>.</p>
 </div>
 </section>
 <section id="cite"><h2>BibTeX</h2><pre id="bib">@misc{zhangUniColorEdit,
@@ -154,4 +190,6 @@ el('copy').onclick=async function(){
  catch{getSelection().selectAllChildren(el('bib'));this.textContent='Selected · Copy manually'}
  setTimeout(()=>this.textContent='Copy BibTeX',2200)
 }
-</script></body></html>
+</script><script src="composition-data.js"></script>
+<script src="composition.js"></script>
+</body></html>
