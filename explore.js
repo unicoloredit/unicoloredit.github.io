@@ -85,7 +85,8 @@
  // Intermediate percentages are display blends between the six recorded outputs.
  function intensity(){
   const scene=(base,title)=>`<div class="frame">${Array.from({length:6},(_,i)=>
-   `<img src="${url(base+i)}" alt="${i?'':title}" style="position:absolute;inset:0;opacity:${i?0:1}">`).join('')}<span>${title}</span></div>`
+   `<img src="${url(base+i)}" alt="${i?'':title}" style="position:absolute;inset:0;opacity:${i?0:1}">`).join('')}<span>${title}</span>
+   <div class="hue-rail" aria-hidden="true"><i class="hue-handle"></i><b></b></div></div>`
   return `<div class="frames pair">${scene(511,'Street')}${scene(521,'Skyline')}</div>
   <div class="bar"><strong></strong><input type="range" aria-label="Hue increase in percent" min="0" max="100" step="1" value="${level}">
   <div class="ticks">${[0,20,40,60,80,100].map(v=>'<span>'+v+'%</span>').join('')}</div></div>
@@ -101,6 +102,8 @@
   level=Math.max(0,Math.min(100,Math.round(value)))
   const slider=box.querySelector('input')
   slider.value=level
+  box.querySelector('.pair').style.setProperty('--hue-pos',level+'%')
+  box.querySelectorAll('.hue-rail b').forEach(b=>b.textContent=level+'%')
   const label=level?'Hue +'+level+'%':'Original images'
   slider.setAttribute('aria-valuetext',label)
   box.querySelector('strong').textContent=label
@@ -208,6 +211,18 @@
  #studio:focus-visible{outline:3px solid #698ed6;outline-offset:3px}
  #studio .frame{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;cursor:ew-resize}
  #studio .frame img{pointer-events:none}
+ #studio .hue-rail{position:absolute;left:24px;right:24px;top:68%;height:44px;transform:translateY(-50%);cursor:ew-resize}
+ #studio .hue-rail:before{content:"";position:absolute;inset:calc(50% - 1px) 0 auto;height:2px;border-radius:4px;background:linear-gradient(to right,#fff 0 var(--hue-pos),#ffffff65 var(--hue-pos) 100%);box-shadow:0 1px 4px #14213b55}
+ #studio .hue-rail:before{opacity:.15;transition:opacity .2s}
+ #studio .frame:hover .hue-rail:before,#studio .pair.moving .hue-rail:before{opacity:1}
+ #studio .hue-handle{position:absolute;left:var(--hue-pos);top:50%;transform:translate(-50%,-50%);width:44px;height:44px;display:grid;place-items:center;cursor:grab}
+ #studio .hue-handle:before{content:"";width:20px;height:20px;background:white;border-radius:50%;box-shadow:0 0 0 1px #26324a33,0 0 0 5px #ffffff45,0 0 17px 5px #ffffff99,0 3px 9px #13244566;transition:transform .18s}
+ #studio .hue-handle:hover:before,#studio .pair.moving .hue-handle:before{transform:scale(1.18)}
+ #studio .pair.moving .frame{cursor:grabbing}
+ #studio .hue-rail b{position:absolute;left:var(--hue-pos);top:0;transform:translate(-50%,-100%);min-width:42px;font:600 12px/21px Arial;color:white;background:#111b31c9;border-radius:14px;pointer-events:none}
+ #studio .pair:not(.moving) .frame:first-child .hue-rail b{opacity:0}
+ #studio .pair:not(.moving) .frame:first-child:hover .hue-rail b{opacity:1}
+ @media(max-width:680px){#studio .hue-rail{top:61%}#studio .hue-handle:before{width:15px;height:15px}}
  #studio small{display:block;margin-top:10px;color:#59677c}
  #studio .bar input{accent-color:#405fab}
  #edit-help{text-align:center;text-wrap:balance}
@@ -219,7 +234,7 @@
  function showControls(){
   controls.hidden=false
   box.setAttribute('aria-label',tabs[mode])
-  controls.firstElementChild.textContent=mode===2?'Drag across either photo or use the arrow keys.':'Drag sideways or use the arrow keys.'
+  controls.firstElementChild.textContent=mode===2?'Drag either white dot to adjust hue in both photos.':'Drag sideways or use the arrow keys.'
   controls.querySelectorAll('.axis').forEach((axis,i)=>{
    const name=axes[mode][i]
    axis.style.display=name?'flex':'none'
@@ -271,10 +286,11 @@
   if(!drag||drag.id!==e.pointerId)return
   clearTimeout(drag.delay)
   if(drag.compare&&mode===0)update(1,styleId(look),looks[look],250)
+  box.querySelector('.pair')?.classList.remove('moving')
   drag=null
  }
  function scrub(x){
-  setLevel(100*(x-drag.rect.left)/drag.rect.width)
+  setLevel(100*(x-drag.rect.left-(drag.offset||0))/drag.rect.width)
  }
  box.addEventListener('pointerdown',e=>{
   const photo=e.target.closest('.frame')
@@ -282,7 +298,16 @@
   box.focus({preventScroll:true})
   box.setPointerCapture(e.pointerId)
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,rect:photo.getBoundingClientRect(),step:0}
-  if(mode===2){stop();if(e.pointerType==='mouse')scrub(e.clientX)}
+  if(mode===2){
+   stop()
+   box.querySelector('.pair').classList.add('moving')
+   const rail=e.target.closest('.hue-rail')
+   if(rail){
+    drag.rect=rail.getBoundingClientRect()
+    if(e.target.closest('.hue-handle'))drag.offset=e.clientX-drag.rect.left-drag.rect.width*level/100
+   }
+   if(e.pointerType==='mouse')scrub(e.clientX)
+  }
   if(mode===0&&photo===box.querySelectorAll('.frame')[1]){
    drag.delay=setTimeout(()=>{drag.compare=true;update(1,styleId(0),looks[0],165)},160)
   }
