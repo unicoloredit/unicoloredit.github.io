@@ -26,7 +26,7 @@
   document.head.append(script)
  }
  const looks=['Original','Golden Hour','Warm Tone','Teal & Orange','Warm Yellow','Dark Cinema','Orange Boost','Cool Tone','Fujifilm Cinema','Velvia']
- let mode=0,portrait=0,look=1,source=0,ref=2,level=3,row=0,side=0,timer
+ let mode=0,portrait=0,look=1,source=0,ref=2,level=60,row=0,side=0,timer
  const group=(label,content)=>'<div class="choices" role="group" aria-label="'+label+'">'+content+'</div>'
  function button(action,label,pressed,cls=''){
   return `<button type="button" data-act="${action}" class="${cls}" ${pressed===undefined?'':'aria-pressed="'+pressed+'"'}>${label}</button>`
@@ -74,7 +74,7 @@
  function gallery(){
   const tiles=looks.slice(1).map((name,i)=>tile('look'+(i+1),styleId(i+1),'',look===i+1,name)).join('')
   return `<div class="gallery">${frame(styleId(0),'Original')}${frame(styleId(look),looks[look])}<div class="looks">${tiles}</div></div>
-  <div class="tools">Portrait ${group('Portrait',[0,1].map(i=>button('portrait'+i,i+1,i===portrait)).join(''))} Select a style. Hold the edited portrait to see the original.</div>`
+  <div class="tools">Portrait ${group('Portrait',[0,1].map(i=>button('portrait'+i,i+1,i===portrait)).join(''))} Hold the edited portrait to compare.</div>`
  }
  function transfer(){
   const picker=(name,count,active,id)=>group(name,Array.from({length:count},(_,i)=>tile(name+i,id+i*(name==='Source'?10:1),name+' '+(i+1),active===i)).join(''))
@@ -82,24 +82,42 @@
   <div class="frames">${frame(621+10*source,'Source')}${frame(612+ref,'Reference')}${frame(622+10*source+ref,'Result')}</div>
   <div class="tools">${picker('Source',4,source,621)}${button('shuffle','Shuffle')}${picker('Reference',5,ref,612)}</div>`
  }
- const hue=()=>level?'Increase image hue by '+level*20+'%':'Original images'
+ // Intermediate percentages are display blends between the six recorded outputs.
  function intensity(){
-  return `<div class="frames pair">${frame(511+level,'Street')}${frame(521+level,'Skyline')}</div>
-  <div class="bar"><strong aria-live="polite">${hue()}</strong><input type="range" aria-label="Hue increase in percent" min="0" max="100" step="20" value="${level*20}">
+  const scene=(base,title)=>`<div class="frame">${Array.from({length:6},(_,i)=>
+   `<img src="${url(base+i)}" alt="${i?'':title}" style="position:absolute;inset:0;opacity:${i?0:1}">`).join('')}<span>${title}</span></div>`
+  return `<div class="frames pair">${scene(511,'Street')}${scene(521,'Skyline')}</div>
+  <div class="bar"><strong></strong><input type="range" aria-label="Hue increase in percent" min="0" max="100" step="1" value="${level}">
   <div class="ticks">${[0,20,40,60,80,100].map(v=>'<span>'+v+'%</span>').join('')}</div></div>
-  <div class="tools">${button('play','▶ Play')}${button('reset','Reset')}</div>`
+  <div class="tools">${button('play','▶ Play')}${button('reset','Reset')}</div>
+  <small>Model outputs at 20% intervals. Other values blend adjacent images.</small>`
  }
  function stop(){
-  clearInterval(timer);timer=null
+  cancelAnimationFrame(timer);timer=null
   const play=box.querySelector('[data-act=play]')
   if(play)play.textContent='▶ Play'
  }
- function setLevel(i){
-  level=i
-  box.querySelector('input').value=i*20
-  box.querySelector('strong').textContent=hue()
-  const ms=timer?800:360
-  update(0,511+i,'Street',ms);update(1,521+i,'Skyline',ms)
+ function setLevel(value){
+  level=Math.max(0,Math.min(100,Math.round(value)))
+  const slider=box.querySelector('input')
+  slider.value=level
+  const label=level?'Hue +'+level+'%':'Original images'
+  slider.setAttribute('aria-valuetext',label)
+  box.querySelector('strong').textContent=label
+  box.querySelectorAll('.pair img').forEach((img,i)=>{
+   img.style.opacity=Math.min(1,Math.max(0,1+level/20-i%6))
+  })
+ }
+ function playHue(){
+  if(timer){stop();return}
+  const start=level===100?0:level, time=performance.now()
+  box.querySelector('[data-act=play]').textContent='Ⅱ Pause'
+  function tick(now){
+   setLevel(start+(now-time)/55)
+   if(level===100)stop()
+   else timer=requestAnimationFrame(tick)
+  }
+  timer=requestAnimationFrame(tick)
  }
  function composite(){
   const start=711+10*row+3*side
@@ -112,12 +130,13 @@
  }
  function render(){
   stop()
+  controls.hidden=true
   const figure=[8,6,5,7][mode]
   if(!ready.has(figure))return load(figure)
   const view=document.createElement('template')
   view.innerHTML=[gallery,transfer,intensity,composite][mode]()
   const old=box.querySelectorAll('.frame')
-  if(currentMode===mode && old.length){
+  if(mode!==2 && currentMode===mode && old.length){
    view.content.querySelectorAll('.frame').forEach((slot,i)=>{
     const target=slot.querySelector('img')
     slot.replaceWith(old[i])
@@ -126,6 +145,8 @@
   }
   box.replaceChildren(view.content)
   currentMode=mode
+  if(mode===2)setLevel(level)
+  showControls()
   if(mode===0){
    const preview=i=>update(1,styleId(i),looks[i],i?560:190)
    box.querySelectorAll('.tile').forEach((b,i)=>{
@@ -133,8 +154,7 @@
     b.onpointerleave=()=>preview(look)
    })
    const target=box.querySelectorAll('.frame')[1]
-   target.onpointerdown=e=>{target.setPointerCapture(e.pointerId);preview(0)}
-   target.onlostpointercapture=()=>preview(look)
+
    target.ondragstart=()=>false
    target.style.userSelect='none'
   }
@@ -151,7 +171,7 @@
    case 'look':
     look=i
     box.querySelectorAll('.tile').forEach((t,j)=>t.setAttribute('aria-pressed',j+1===i))
-    update(1,styleId(i),looks[i])
+    update(1,styleId(i),looks[i]);showControls()
     return
    case 'Source':source=i;break
    case 'Reference':ref=i;break
@@ -159,11 +179,7 @@
     const n=(source*5+ref+1+Math.floor(Math.random()*19))%20
     source=Math.floor(n/5);ref=n%5;break
    }
-   case 'play':
-    if(timer){stop();return}
-    setLevel(0);b.textContent='Ⅱ Pause'
-    timer=setInterval(()=>{setLevel(level+1);if(level===5)stop()},850)
-    return
+   case 'play':playHue();return
    case 'reset':stop();setLevel(0);return
    case 'side':side=i;break
    case 'prev':row=(row+5)%6;break
@@ -172,7 +188,125 @@
   render()
   root.querySelector('[data-act="'+action+'"]')?.focus({preventScroll:true})
  })
- box.oninput=e=>{stop();setLevel(+e.target.value/20)}
+ box.oninput=e=>{stop();setLevel(+e.target.value)}
+ // Keep the keyboard and pointer surface stable when a new example is rendered.
+ const controls=document.createElement('div')
+ controls.id='edit-keys'
+ controls.hidden=true
+ box.after(controls)
+ box.tabIndex=0
+ box.setAttribute('role','group')
+ box.setAttribute('aria-describedby','edit-help')
+ const axes=[['Style','Portrait'],['Reference','Source'],['Hue',''],['Example','Single edit']]
+ const directions=['Left','Right','Up','Down']
+ const css=document.createElement('style')
+ css.textContent=`
+ #edit-keys:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px 22px;flex-wrap:wrap;margin:16px auto 0;font-size:14px;color:#53617a}
+ #edit-keys .axis{display:flex;align-items:center;gap:7px;font-weight:600}
+ #edit-keys button{padding:0;width:37px;height:34px;border-radius:9px;font:18px Arial;border:1px solid #ced9e7;box-shadow:0 2px 0 #dae1ec;background:white;color:#2a4775;touch-action:manipulation}
+ #edit-keys button:hover,#edit-keys button:active,#edit-keys button.lit{background:#e6efff;color:#154483;box-shadow:none;transform:translateY(1px)}
+ #studio:focus-visible{outline:3px solid #698ed6;outline-offset:3px}
+ #studio .frame{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+ #studio .frame img{pointer-events:none}
+ #studio small{display:block;margin-top:10px;color:#59677c}
+ #studio .bar input{accent-color:#405fab}
+ #edit-help{text-align:center;text-wrap:balance}
+ @media(max-width:680px){#edit-help{width:100%;font-size:13px}#edit-keys:not([hidden]){gap:10px;font-size:12px}#edit-keys button{width:34px;height:37px}#edit-keys .axis{gap:4px}}
+ `
+ document.head.append(css)
+ controls.innerHTML='<span id="edit-help"></span>'+[0,2].map(i=>
+  '<div class="axis"><span></span>'+[i,i+1].map(j=>`<button type="button" data-direction="${j}">${'←→↑↓'[j]}</button>`).join('')+'</div>').join('')
+ function showControls(){
+  controls.hidden=false
+  box.setAttribute('aria-label',tabs[mode])
+  controls.firstElementChild.textContent=mode===2?'Drag across either photo or use the arrow keys.':'Drag sideways or use the arrow keys.'
+  controls.querySelectorAll('.axis').forEach((axis,i)=>{
+   const name=axes[mode][i]
+   axis.style.display=name?'flex':'none'
+   axis.firstChild.textContent=name
+   axis.querySelectorAll('button').forEach((b,k)=>{
+    b.setAttribute('aria-label',(k?'Next ':'Previous ')+name.toLowerCase())
+    b.setAttribute('aria-keyshortcuts','Arrow'+directions[+b.dataset.direction])
+   })
+  })
+ }
+ const wrap=(v,n)=>(v%n+n)%n
+ function move(j,amount=1){
+  const d=(j%2?1:-1)*amount, vertical=j>1
+  if(mode===2){stop();setLevel(level+5*d);return}
+  if(mode===0){
+   if(vertical)portrait=wrap(portrait+d,2)
+   else{
+    look=1+wrap(look-1+d,9)
+    box.querySelectorAll('.tile').forEach((b,i)=>b.setAttribute('aria-pressed',i+1===look))
+    update(1,styleId(look),looks[look],360)
+    return
+   }
+  }else if(mode===1){
+   if(vertical)source=wrap(source+d,4)
+   else ref=wrap(ref+d,5)
+  }else if(vertical)side=wrap(side+d,2)
+  else row=wrap(row+d,6)
+  const inside=box.contains(document.activeElement)
+  render()
+  if(inside)box.focus({preventScroll:true})
+ }
+ controls.onclick=e=>{
+  const b=e.target.closest('[data-direction]')
+  if(b)move(+b.dataset.direction)
+ }
+ root.addEventListener('keydown',e=>{
+  if(controls.hidden||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.matches('input'))return
+  const j=directions.findIndex(dir=>e.key==='Arrow'+dir)
+  if(j<0||mode===2&&j>1)return
+  e.preventDefault()
+  const key=controls.querySelectorAll('button')[j]
+  key.classList.add('lit')
+  clearTimeout(key.release)
+  key.release=setTimeout(()=>key.classList.remove('lit'),160)
+  move(j)
+ })
+ let drag=null
+ function release(e){
+  if(!drag||drag.id!==e.pointerId)return
+  clearTimeout(drag.delay)
+  if(drag.compare&&mode===0)update(1,styleId(look),looks[look],250)
+  drag=null
+ }
+ function scrub(x){
+  setLevel(100*(x-drag.rect.left)/drag.rect.width)
+ }
+ box.addEventListener('pointerdown',e=>{
+  const photo=e.target.closest('.frame')
+  if(!photo||!e.isPrimary||e.button!==0||controls.hidden)return
+  box.focus({preventScroll:true})
+  box.setPointerCapture(e.pointerId)
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,rect:photo.getBoundingClientRect(),step:0}
+  if(mode===2){stop();if(e.pointerType==='mouse')scrub(e.clientX)}
+  if(mode===0&&photo===box.querySelectorAll('.frame')[1]){
+   drag.delay=setTimeout(()=>{drag.compare=true;update(1,styleId(0),looks[0],165)},160)
+  }
+ })
+ box.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId||controls.hidden)return
+  const dx=e.clientX-drag.x
+  if(Math.abs(dx)<6&&!drag.step)return
+  clearTimeout(drag.delay)
+  if(mode===2){scrub(e.clientX);return}
+  const step=Math.trunc(dx/Math.max(30,drag.rect.width/[9,5,1,6][mode]))
+  const delta=step-drag.step
+  if(!delta)return
+  drag.step=step
+  drag.compare=false
+  move(delta>0?1:0,Math.abs(delta))
+ })
+ box.addEventListener('pointerup',e=>{
+  if(drag&&drag.id===e.pointerId&&mode===2&&!controls.hidden)scrub(e.clientX)
+  release(e)
+ })
+ box.addEventListener('lostpointercapture',release)
+ box.addEventListener('pointercancel',release)
+
  const observer=new IntersectionObserver(entries=>{
   if(entries[0].isIntersecting){observer.disconnect();if(!box.children.length)render()}
  },{rootMargin:'500px'})
