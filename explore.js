@@ -132,7 +132,13 @@
  ]
  const edits=['Hue −40%','Hue +50%','Temp −60%','Fujifilm Cinema','Warm Yellow','Velvia']
  const colors=['#88e9ff,#285ecc,#352c86','#ffb2dd,#b647df,#5147c6','#b8fff8,#28babe,#146196','#ffda92,#418d91,#112d4f','#fff9a6,#ffb423,#ce481d','#fe879f,#be215e,#57209b']
- let scene=0,picks=[null,null],grab=null
+ // The middle column of each triplet in Fig. 7 is the available standalone edit.
+ const singles={714:3,711:0,724:4,731:1,751:2,754:5}
+ function firstPick(index){
+  const edit=singles[scenes[index][0]]
+  return edit<3?[edit,null]:[null,edit]
+ }
+ let scene=0,picks=firstPick(0),grab=null
  const ball=i=>`<i class="mix-ball" style="--tones:${colors[i]}" aria-hidden="true"></i>`
  function composite(){
   const [src,name,recipes]=scenes[scene]
@@ -143,28 +149,38 @@
    }).join('')}</div></div>`
   }
   return `<div class="mix">
-   <div class="intro">Drag one parameter and one style onto the original, or tap the colored balls.</div>
+   <div class="intro">Compare the original and single edit. Drag a second ball onto the original, or tap it to combine.</div>
    <div class="mix-main">
     <div class="palette">${shelf(0,'Parameter')}${shelf(1,'Style')}</div>
     <div class="drop-photo">${frame(src,'Original')}<div class="badges"></div></div>
+    <div class="mix-single">${frame(src+1,edits[singles[src]])}</div>
     <div class="mix-output">${frame(src,'Composite')}<div class="waiting"><div class="slots"></div><b></b></div></div>
    </div>
    <div class="mix-info"><div role="status"></div>${button('clearMix','Reset')}</div>
    ${group('Source image',scenes.map(([id,title],i)=>button('scene'+i,`<img alt="${title}" src="${url(id)}">`,scene===i,'tile')).join(''))}
-   <small>Available edits vary by source image.</small>
+   <small>Each source has one standalone edit. Available combinations vary by image.</small>
   </div>`
  }
  function paintMix(){
   const mix=box.querySelector('.mix')
   const [src,name,recipes]=scenes[scene]
+  const first=singles[src], hasSingle=picks.includes(first)
+  const single=mix.querySelector('.mix-single')
+  single.hidden=!hasSingle
+  mix.classList.toggle('show-single',hasSingle)
   const result=recipes.find(([a,b])=>a===picks[0]&&b===picks[1])
   mix.querySelectorAll('[data-ball]').forEach(b=>b.setAttribute('aria-pressed',picks.includes(+b.dataset.ball)))
   const badges=picks.map(i=>i===null?'<i class="empty"></i>':ball(i))
   mix.querySelector('.badges').innerHTML=picks.filter(i=>i!==null).map(ball).join('')
   mix.querySelector('.slots').innerHTML=badges.join(' + ')
-  const missing=picks[0]===null?(picks[1]===null?'Choose two edits':'Add a parameter'):'Add a style'
+  const missing=!hasSingle?'Start with '+edits[first]:picks[0]===null?'Add a parameter':'Add a style'
+  mix.querySelector('.intro').textContent=!hasSingle?'Drag the highlighted ball onto the original to see the single edit.':result?'Compare the original, single edit and composite. Tap the second ball again to undo it.':'Drag a second ball onto the original, or tap it to combine the edits.'
+  mix.querySelectorAll('[data-ball]').forEach(b=>{
+   const id=+b.dataset.ball
+   b.disabled=!recipes.some(r=>r[id<3?0:1]===id)||(!hasSingle&&id!==first)
+  })
   mix.querySelector('.waiting b').textContent=missing
-  mix.querySelector('[role=status]').textContent=picks.map((i,k)=>i===null?['Parameter','Style'][k]:edits[i]).join('  +  ')
+  mix.querySelector('[role=status]').textContent=picks.filter(i=>i!==null).map(i=>edits[i]).join('  +  ')||'Original'
   const output=mix.querySelector('.mix-output')
   output.setAttribute("aria-hidden",String(!result))
   if(!result)output.classList.remove('complete')
@@ -186,7 +202,8 @@
  function applyBall(i,drop){
   const k=i<3?0:1
   if(!scenes[scene][2].some(r=>r[k]===i))return
-  picks[k]=!drop&&picks[k]===i?null:i
+  if(!drop&&picks[k]===i&&i===singles[scenes[scene][0]])picks=[null,null]
+  else picks[k]=!drop&&picks[k]===i?null:i
   paintMix()
   const area=box.querySelector('.drop-photo')
   if(!reduced.matches)area.animate([{transform:'scale(.982)'},{transform:'scale(1)'}],{duration:280})
@@ -200,12 +217,12 @@
  function setupMix(){
   const mix=box.querySelector('.mix'), area=mix.querySelector('.drop-photo')
   paintMix()
-  mix.querySelectorAll('[data-ball]:enabled').forEach(b=>{
+  mix.querySelectorAll('[data-ball]').forEach(b=>{
    const i=+b.dataset.ball
    let moved=false
    b.onclick=e=>{if(!e.detail||!moved)applyBall(i,false)}
    b.onpointerdown=e=>{
-    if(e.button!==0||!e.isPrimary||grab)return
+    if(b.disabled||e.button!==0||!e.isPrimary||grab)return
     moved=false
     b.setPointerCapture(e.pointerId)
     const ghost=b.firstElementChild.cloneNode()
@@ -294,7 +311,7 @@
    case 'play':playHue();return
    case 'reset':stop();setLevel(0);return
    case 'clearMix':picks=[null,null];paintMix();return
-   case 'scene':scene=i;picks=[null,null];break
+   case 'scene':scene=i;picks=firstPick(scene);break
   }
   render()
   root.querySelector('[data-act="'+action+'"]')?.focus({preventScroll:true})
@@ -357,6 +374,27 @@
 }
 @media(prefers-reduced-motion:reduce){.mix .waiting,.mix-ball{transition:none}}
 
+ .mix.show-single .mix-main{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ .mix.show-single .palette{grid-column:1/-1;grid-row:2;grid-template-columns:1fr 1fr;gap:22px;max-width:820px;margin:auto;width:100%}
+ .mix.show-single .shelf{display:grid;grid-template-columns:24% 1fr;align-items:center}
+ .mix.show-single .shelf>b{margin:0;text-align:left}
+ .mix.show-single .mix-ball{width:42px}
+ .mix.show-single .badges i{width:24px}
+ .mix-single,.mix-output,.drop-photo{min-width:0}
+ .mix-single .frame span:before{content:"Single · "}
+ .mix .mix-info{margin:12px auto}
+ @media(max-width:760px){
+  .mix.show-single .palette{grid-template-columns:1fr;gap:6px}
+  .mix.show-single .mix-main{gap:8px}
+  #studio .mix-single .frame span:before{content:""}
+  #studio .mix .frame span{left:4px;bottom:4px;max-width:calc(100% - 8px);font-size:10px;padding:3px 5px}
+  .mix.show-single .badges i{width:16px}
+  .mix .badges{left:6px;top:6px;gap:3px}
+  .mix.show-single .slots i,.mix .slots i{width:21px}
+  .mix .slots{gap:4px}
+  .mix .waiting{font-size:11px;gap:6px}
+  .mix .drop-photo.aim:after{font-size:12px}
+ }
  #edit-keys:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px 22px;flex-wrap:wrap;margin:16px auto 0;font-size:14px;color:#53617a}
  #edit-keys .axis{display:flex;align-items:center;gap:7px;font-weight:600}
  #edit-keys button{padding:0;width:37px;height:34px;border-radius:9px;font:18px Arial;border:1px solid #ced9e7;box-shadow:0 2px 0 #dae1ec;background:white;color:#2a4775;touch-action:manipulation}
@@ -414,7 +452,7 @@
   }else if(mode===1){
    if(vertical)source=wrap(source+d,4)
    else ref=wrap(ref+d,5)
-  }else{scene=wrap(scene+d,scenes.length);picks=[null,null]}
+  }else{scene=wrap(scene+d,scenes.length);picks=firstPick(scene)}
   const inside=box.contains(document.activeElement)
   render()
   if(inside)box.focus({preventScroll:true})
