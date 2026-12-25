@@ -131,7 +131,7 @@
   [754,'Portrait',[[2,5,756]]]
  ]
  const edits=['Hue −40%','Hue +50%','Temp −60%','Fujifilm Cinema','Warm Yellow','Velvia']
- const colors=['#88e9ff,#285ecc,#352c86','#ffb2dd,#b647df,#5147c6','#b8fff8,#28babe,#146196','#ffda92,#418d91,#112d4f','#fff9a6,#ffb423,#ce481d','#fe879f,#be215e,#57209b']
+ const colors=['#507DE0','#AC70CE','#38B8C3','#337D78','#F1B84B','#DA5977']
  // The middle column of each triplet in Fig. 7 is the available standalone edit.
  const singles={714:3,711:0,724:4,731:1,751:2,754:5}
  function firstPick(index){
@@ -139,7 +139,7 @@
   return edit<3?[edit,null]:[null,edit]
  }
  let scene=0,picks=firstPick(0),grab=null
- const ball=i=>`<i class="mix-ball" style="--tones:${colors[i]}" aria-hidden="true"></i>`
+ const ball=i=>`<i class="mix-ball" style="--swatch:${colors[i]}" aria-hidden="true"></i>`
  function composite(){
   const [src,name,recipes]=scenes[scene]
   function shelf(k,title){
@@ -149,7 +149,7 @@
    }).join('')}</div></div>`
   }
   return `<div class="mix">
-   <div class="intro">Compare the original and single edit. Drag a second ball onto the original, or tap it to combine.</div>
+   <div class="intro">Compare the original and single edit. Drag a second swatch onto the original, or tap it to combine.</div>
    <div class="mix-main">
     <div class="palette">${shelf(0,'Parameter')}${shelf(1,'Style')}</div>
     <div class="drop-photo">${frame(src,'Original')}<div class="badges"></div></div>
@@ -174,7 +174,7 @@
   mix.querySelector('.badges').innerHTML=picks.filter(i=>i!==null).map(ball).join('')
   mix.querySelector('.slots').innerHTML=badges.join(' + ')
   const missing=!hasSingle?'Start with '+edits[first]:picks[0]===null?'Add a parameter':'Add a style'
-  mix.querySelector('.intro').textContent=!hasSingle?'Drag the highlighted ball onto the original to see the single edit.':result?'Compare the original, single edit and composite. Tap the second ball again to undo it.':'Drag a second ball onto the original, or tap it to combine the edits.'
+  mix.querySelector('.intro').textContent=!hasSingle?'Drag the highlighted swatch onto the original to see the single edit.':result?'Compare the original, single edit and composite. Tap the second swatch again to undo it.':'Drag a second swatch onto the original, or tap it to combine the edits.'
   mix.querySelectorAll('[data-ball]').forEach(b=>{
    const id=+b.dataset.ball
    b.disabled=!recipes.some(r=>r[id<3?0:1]===id)||(!hasSingle&&id!==first)
@@ -335,10 +335,10 @@
 .mix .shelf:last-child>b{color:#794581}
 .mix .shelf>div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 #studio .mix [data-ball]{display:flex;align-items:center;flex-direction:column;gap:9px;border:0;border-radius:12px;color:#37435b;font-size:12px;padding:5px 0;background:transparent;touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab;box-shadow:none}
-#studio .mix [data-ball]:disabled{opacity:.38;cursor:default;filter:grayscale(.8);touch-action:auto}
-.mix-ball{display:inline-block;border-radius:50%;width:clamp(40px,4.4vw,56px);aspect-ratio:1;background:radial-gradient(circle at 32% 23%,#ffffffee,transparent 19%),radial-gradient(circle at 36% 30%,var(--tones));box-shadow:inset 0 -4px 8px #15122c22,inset 1px 2px 4px #ffffff80,0 5px 10px -3px #28385855;transition:transform .18s}
-.mix [aria-pressed=true] .mix-ball{outline:2px solid #4764a6;outline-offset:3px}
-.mix [data-ball]:enabled:hover .mix-ball{transform:translateY(-3px)}
+#studio .mix [data-ball]:disabled{opacity:.4;cursor:default;touch-action:auto}
+.mix-ball{display:inline-block;border-radius:50%;width:clamp(40px,4.4vw,56px);aspect-ratio:1;background:var(--swatch);box-shadow:none;transition:transform .15s}
+.mix [aria-pressed=true] .mix-ball{outline:2px solid var(--swatch);outline-offset:3px}
+.mix [data-ball]:enabled:hover .mix-ball{transform:scale(1.05)}
 .mix-ghost:not([hidden]){position:fixed;z-index:99999;width:54px;transform:translate(-50%,-50%);pointer-events:none}
 .mix-ghost[hidden]{display:none}
 .mix .drop-photo,.mix .mix-output{position:relative;isolation:isolate;border-radius:14px;overflow:hidden;aspect-ratio:1}
