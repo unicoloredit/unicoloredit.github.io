@@ -167,9 +167,10 @@ html:has(#large-edit[open]){overflow:hidden}
 }
 </style>
 <link rel="stylesheet" href="composition.css">
+<link rel="stylesheet" href="explore.css">
 <meta name="description" content="Explore UniColorEdit through visual comparisons and the UniColor-300K dataset on instruction-based retouching and reference-based color transfer.">
 <meta property="og:image" content="https://unicoloredit.github.io/compare/0-5.webp">
-<body><nav><b class="rainbow">UniColorEdit</b><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#benchmark">Datasets</a><a href="#results">Results</a><a href="#cite">BibTeX</a></nav>
+<body><nav><b class="rainbow">UniColorEdit</b><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#benchmark">Datasets</a><a href="#explore">Explore</a><a href="#results">Results</a><a href="#cite">BibTeX</a></nav>
 <main><header><h1><span class="rainbow">UniColorEdit</span><strong>Unified Image Color Editing with Task-Routed Experts and Color-Aware Policy Optimization</strong></h1>
 <div class="authors"><span>Zhongyuan Zhang<sup>1</sup></span> <span>Chenxi Xia<sup>2</sup></span> <span>Zeyu Liu<sup>3</sup></span> <span>Yifei Zhao<sup>1</sup></span> <span>Yiwei Xie<sup>4</sup></span> <span>Bahetiyaer Bare<sup>5</sup></span> <span>Wansen Feng<sup>5</sup></span> <span>Han Zhang<sup>1</sup></span> <span>Yinsheng Li<sup>1†</sup></span></div>
 <div class="aff">¹ Fudan University &nbsp; ² Zhejiang University &nbsp; ³ Shanghai Jiao Tong University<br>
@@ -294,6 +295,13 @@ html:has(#large-edit[open]){overflow:hidden}
 <p>UniColorEval-2K contains 1,000 retouching examples and 1,000 color transfer examples. Each source and target pair comes with a text instruction for retouching or a reference image for color transfer. UniColorEval-2K is coming soon to Hugging Face.</p>
 </div>
 </section>
+<section id="explore" aria-labelledby="explore-title">
+<h2 id="explore-title">Explore UniColorEdit</h2>
+<div class="modes" role="group" aria-label="Editing task"></div>
+<div id="studio"></div>
+<div class="credit">All examples are precomputed UniColorEdit outputs.</div>
+</section>
+<script defer src="explore.js"></script>
 <section id="results">
 <h2>Results</h2>
 <figure>
