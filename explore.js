@@ -26,7 +26,7 @@
   document.head.append(script)
  }
  const looks=['Original','Golden Hour','Warm Tone','Teal & Orange','Warm Yellow','Dark Cinema','Orange Boost','Cool Tone','Fujifilm Cinema','Velvia']
- let mode=0,portrait=0,look=1,source=0,ref=2,level=60,row=0,side=0,timer
+ let mode=0,portrait=0,look=1,source=0,ref=2,level=60,timer
  const group=(label,content)=>'<div class="choices" role="group" aria-label="'+label+'">'+content+'</div>'
  function button(action,label,pressed,cls=''){
   return `<button type="button" data-act="${action}" class="${cls}" ${pressed===undefined?'':'aria-pressed="'+pressed+'"'}>${label}</button>`
@@ -121,24 +121,133 @@
   }
   timer=requestAnimationFrame(tick)
  }
+ // Supplementary Fig. 7. Each entry maps a parameter and a style to a recorded output.
+ const scenes=[
+  [714,'Harbor',[[0,3,716],[1,3,736],[2,3,766]]],
+  [711,'Skyline',[[0,3,713],[0,4,723]]],
+  [724,'Sunlit portrait',[[0,4,726],[1,4,746]]],
+  [731,'Street',[[1,3,733],[1,4,743]]],
+  [751,'Doves',[[2,5,753],[2,3,763]]],
+  [754,'Portrait',[[2,5,756]]]
+ ]
+ const edits=['Hue −40%','Hue +50%','Temp −60%','Fujifilm Cinema','Warm Yellow','Velvia']
+ const colors=['#88e9ff,#285ecc,#352c86','#ffb2dd,#b647df,#5147c6','#b8fff8,#28babe,#146196','#ffda92,#418d91,#112d4f','#fff9a6,#ffb423,#ce481d','#fe879f,#be215e,#57209b']
+ let scene=0,picks=[null,null],grab=null
+ const ball=i=>`<i class="mix-ball" style="--tones:${colors[i]}" aria-hidden="true"></i>`
  function composite(){
-  const start=711+10*row+3*side
-  const param=['Hue −40%','Hue +50%','Temperature −60%'][Math.floor(row/2)]
-  const style=looks[[8,4,8,4,9,8][row]]
-  return `<div class="prompt"><strong>${param}</strong> + <span>${style}</span></div>
-  <div class="frames">${frame(start,'Original')}${frame(start+1,side?style:param)}${frame(start+2,'Composite')}</div>
-  <div class="tools">${group('Single edit',[0,1].map(i=>button('side'+i,i?'Style only':'Parameter only',side===i)).join(''))}
-  ${group('Example',button('prev','← Previous')+(row+1)+' / 6'+button('next','Next →'))}</div>`
+  const [src,name,recipes]=scenes[scene]
+  function shelf(k,title){
+   return `<div class="shelf" role="group" aria-label="${title}"><b>${title}</b><div>${[0,1,2].map(n=>{
+    const i=k*3+n, available=recipes.some(r=>r[k]===i)
+    return `<button type="button" data-ball="${i}" aria-pressed="false" ${available?'':'disabled title="Not available for this source"'}>${ball(i)}${edits[i]}</button>`
+   }).join('')}</div></div>`
+  }
+  return `<div class="mix">
+   <div class="intro">Drag one parameter and one style onto the original, or tap the colored balls.</div>
+   <div class="mix-main">
+    <div class="palette">${shelf(0,'Parameter')}${shelf(1,'Style')}</div>
+    <div class="drop-photo">${frame(src,'Original')}<div class="badges"></div></div>
+    <div class="mix-output">${frame(src,'Composite')}<div class="waiting"><div class="slots"></div><b></b></div></div>
+   </div>
+   <div class="mix-info"><div role="status"></div>${button('clearMix','Reset')}</div>
+   ${group('Source image',scenes.map(([id,title],i)=>button('scene'+i,`<img alt="${title}" src="${url(id)}">`,scene===i,'tile')).join(''))}
+   <small>Available edits vary by source image.</small>
+  </div>`
  }
+ function paintMix(){
+  const mix=box.querySelector('.mix')
+  const [src,name,recipes]=scenes[scene]
+  const result=recipes.find(([a,b])=>a===picks[0]&&b===picks[1])
+  mix.querySelectorAll('[data-ball]').forEach(b=>b.setAttribute('aria-pressed',picks.includes(+b.dataset.ball)))
+  const badges=picks.map(i=>i===null?'<i class="empty"></i>':ball(i))
+  mix.querySelector('.badges').innerHTML=picks.filter(i=>i!==null).map(ball).join('')
+  mix.querySelector('.slots').innerHTML=badges.join(' + ')
+  const missing=picks[0]===null?(picks[1]===null?'Choose two edits':'Add a parameter'):'Add a style'
+  mix.querySelector('.waiting b').textContent=missing
+  mix.querySelector('[role=status]').textContent=picks.map((i,k)=>i===null?['Parameter','Style'][k]:edits[i]).join('  +  ')
+  const output=mix.querySelector('.mix-output')
+  output.setAttribute("aria-hidden",String(!result))
+  if(!result)output.classList.remove('complete')
+  const request=++mixVersion
+  const target=result?result[2]:src
+  output.dataset.output=result?target:''
+  if(result && !output.classList.contains('complete')){
+   const img=output.querySelector('img')
+   img.src=url(target)
+   img.decode().then(()=>{
+    if(request===mixVersion)output.classList.add('complete')
+   }).catch(()=>{})
+  }else if(result)blend(output.querySelector('.frame'),url(target),'Composite',500)
+  else{
+   output.querySelector('.frame').outerHTML=frame(src,'Composite')
+  }
+ }
+ let mixVersion=0
+ function applyBall(i,drop){
+  const k=i<3?0:1
+  if(!scenes[scene][2].some(r=>r[k]===i))return
+  picks[k]=!drop&&picks[k]===i?null:i
+  paintMix()
+  const area=box.querySelector('.drop-photo')
+  if(!reduced.matches)area.animate([{transform:'scale(.982)'},{transform:'scale(1)'}],{duration:280})
+ }
+ function cancelGrab(){
+  if(!grab)return
+  grab.ghost.remove()
+  grab.area.classList.remove('aim','over')
+  grab=null
+ }
+ function setupMix(){
+  const mix=box.querySelector('.mix'), area=mix.querySelector('.drop-photo')
+  paintMix()
+  mix.querySelectorAll('[data-ball]:enabled').forEach(b=>{
+   const i=+b.dataset.ball
+   let moved=false
+   b.onclick=e=>{if(!e.detail||!moved)applyBall(i,false)}
+   b.onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary||grab)return
+    moved=false
+    b.setPointerCapture(e.pointerId)
+    const ghost=b.firstElementChild.cloneNode()
+    ghost.classList.add('mix-ghost')
+    ghost.hidden=true
+    document.body.append(ghost)
+    grab={id:e.pointerId,x:e.clientX,y:e.clientY,area,ghost}
+    area.classList.add('aim')
+   }
+   const inside=e=>{
+    const r=area.getBoundingClientRect()
+    return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom
+   }
+   b.onpointermove=e=>{
+    if(grab?.id!==e.pointerId)return
+    if(!moved&&Math.hypot(e.clientX-grab.x,e.clientY-grab.y)<5)return
+    moved=true
+    const g=grab.ghost
+    g.hidden=false
+    g.style.left=e.clientX+'px'
+    g.style.top=e.clientY+'px'
+    area.classList.toggle('over',inside(e))
+   }
+   b.onpointerup=e=>{
+    if(grab?.id!==e.pointerId)return
+    if(inside(e)){moved=true;applyBall(i,true)}
+    cancelGrab()
+   }
+   b.onpointercancel=b.onlostpointercapture=cancelGrab
+  })
+ }
+ window.addEventListener('blur',cancelGrab)
  function render(){
   stop()
+  cancelGrab()
   controls.hidden=true
   const figure=[8,6,5,7][mode]
   if(!ready.has(figure))return load(figure)
   const view=document.createElement('template')
   view.innerHTML=[gallery,transfer,intensity,composite][mode]()
   const old=box.querySelectorAll('.frame')
-  if(mode!==2 && currentMode===mode && old.length){
+  if(mode<2 && currentMode===mode && old.length){
    view.content.querySelectorAll('.frame').forEach((slot,i)=>{
     const target=slot.querySelector('img')
     slot.replaceWith(old[i])
@@ -149,6 +258,7 @@
   currentMode=mode
   if(mode===2)setLevel(level)
   showControls()
+  if(mode===3)setupMix()
   if(mode===0){
    const preview=i=>update(1,styleId(i),looks[i],i?560:190)
    box.querySelectorAll('.tile').forEach((b,i)=>{
@@ -183,9 +293,8 @@
    }
    case 'play':playHue();return
    case 'reset':stop();setLevel(0);return
-   case 'side':side=i;break
-   case 'prev':row=(row+5)%6;break
-   case 'next':row=(row+1)%6;break
+   case 'clearMix':picks=[null,null];paintMix();return
+   case 'scene':scene=i;picks=[null,null];break
   }
   render()
   root.querySelector('[data-act="'+action+'"]')?.focus({preventScroll:true})
@@ -199,10 +308,55 @@
  box.tabIndex=0
  box.setAttribute('role','group')
  box.setAttribute('aria-describedby','edit-help')
- const axes=[['Style','Portrait'],['Reference','Source'],['Hue',''],['Example','Single edit']]
+ const axes=[['Style','Portrait'],['Reference','Source'],['Hue',''],['Source','']]
  const directions=['Left','Right','Up','Down']
  const css=document.createElement('style')
  css.textContent=`
+.mix .mix-main{display:grid;grid-template-columns: .79fr 1fr 1fr;gap:20px;align-items:center}
+.mix .palette{display:grid;gap:22px}
+.mix .shelf>b{display:block;text-align:left;font-size:14px;color:#365891;margin-bottom:12px}
+.mix .shelf:last-child>b{color:#794581}
+.mix .shelf>div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#studio .mix [data-ball]{display:flex;align-items:center;flex-direction:column;gap:9px;border:0;border-radius:12px;color:#37435b;font-size:12px;padding:5px 0;background:transparent;touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab;box-shadow:none}
+#studio .mix [data-ball]:disabled{opacity:.38;cursor:default;filter:grayscale(.8);touch-action:auto}
+.mix-ball{display:inline-block;border-radius:50%;width:clamp(40px,4.4vw,56px);aspect-ratio:1;background:radial-gradient(circle at 32% 23%,#ffffffee,transparent 19%),radial-gradient(circle at 36% 30%,var(--tones));box-shadow:inset 0 -4px 8px #15122c22,inset 1px 2px 4px #ffffff80,0 5px 10px -3px #28385855;transition:transform .18s}
+.mix [aria-pressed=true] .mix-ball{outline:2px solid #4764a6;outline-offset:3px}
+.mix [data-ball]:enabled:hover .mix-ball{transform:translateY(-3px)}
+.mix-ghost:not([hidden]){position:fixed;z-index:99999;width:54px;transform:translate(-50%,-50%);pointer-events:none}
+.mix-ghost[hidden]{display:none}
+.mix .drop-photo,.mix .mix-output{position:relative;isolation:isolate;border-radius:14px;overflow:hidden;aspect-ratio:1}
+#studio .mix .frame{cursor:default}
+.mix .drop-photo.aim:after{content:"Drop here";position:absolute;inset:6px;display:grid;place-items:center;border:2px dashed white;border-radius:12px;background:#14254644;color:white;font-weight:bold;text-shadow:0 1px 6px #172330}
+.mix .drop-photo.over:after{background:#2e68a477;border-style:solid}
+.mix .badges{position:absolute;top:12px;left:12px;display:flex;gap:7px}
+.mix .badges i{width:28px;border:2px solid white}
+.mix .waiting{position:absolute;inset:0;background:linear-gradient(130deg,#f0f5ffef,#f4edffef);backdrop-filter:blur(17px);display:grid;place-content:center;gap:14px;color:#4a5773;font-size:14px;transition:opacity .45s}
+.mix .complete .waiting{opacity:0;pointer-events:none}
+.mix .slots{display:flex;justify-content:center;align-items:center;gap:12px;font-size:22px}
+.mix .slots i{width:clamp(28px,4vw,48px);aspect-ratio:1;border-radius:50%}
+.mix .empty{border:2px dashed #92a2bd;background:#ffffff70}
+.mix .mix-info{display:flex;align-items:center;justify-content:center;gap:16px;margin:18px auto;color:#3e5075;font-weight:600;font-size:15px}
+#studio .mix-info button{padding:7px 14px;background:white}
+@media(max-width:950px){
+ .mix .mix-main{grid-template-columns:1fr 1fr;gap:14px}
+ .mix .palette{grid-column:1/-1;grid-row:2;grid-template-columns:1fr 1fr;gap:10px}
+ .mix .shelf>b{text-align:center;margin-bottom:5px}
+}
+@media(max-width:580px){
+ .mix .mix-main{gap:10px}
+ .mix .palette{grid-template-columns:1fr}
+ .mix .shelf{display:grid;grid-template-columns:24% 1fr;align-items:center}
+ .mix .shelf>b{text-align:left;font-size:12px}
+ #studio .mix [data-ball]{font-size:11px;gap:5px}
+ .mix .mix-info{font-size:12px;gap:7px;margin:12px auto}
+ .mix .waiting{font-size:11px;gap:6px}
+ .mix .slots{gap:6px}
+ .mix .badges i{width:21px}
+ #studio .mix .choices{gap:6px}
+ #studio .mix .choices button{width:min(11vw,44px)}
+}
+@media(prefers-reduced-motion:reduce){.mix .waiting,.mix-ball{transition:none}}
+
  #edit-keys:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px 22px;flex-wrap:wrap;margin:16px auto 0;font-size:14px;color:#53617a}
  #edit-keys .axis{display:flex;align-items:center;gap:7px;font-weight:600}
  #edit-keys button{padding:0;width:37px;height:34px;border-radius:9px;font:18px Arial;border:1px solid #ced9e7;box-shadow:0 2px 0 #dae1ec;background:white;color:#2a4775;touch-action:manipulation}
@@ -234,7 +388,7 @@
  function showControls(){
   controls.hidden=false
   box.setAttribute('aria-label',tabs[mode])
-  controls.firstElementChild.textContent=mode===2?'Drag either white dot to adjust hue in both photos.':'Drag sideways or use the arrow keys.'
+  controls.firstElementChild.textContent=mode===3?'Switch source images with the arrow keys.':mode===2?'Drag either white dot to adjust hue in both photos.':'Drag sideways or use the arrow keys.'
   controls.querySelectorAll('.axis').forEach((axis,i)=>{
    const name=axes[mode][i]
    axis.style.display=name?'flex':'none'
@@ -260,8 +414,7 @@
   }else if(mode===1){
    if(vertical)source=wrap(source+d,4)
    else ref=wrap(ref+d,5)
-  }else if(vertical)side=wrap(side+d,2)
-  else row=wrap(row+d,6)
+  }else{scene=wrap(scene+d,scenes.length);picks=[null,null]}
   const inside=box.contains(document.activeElement)
   render()
   if(inside)box.focus({preventScroll:true})
@@ -273,7 +426,7 @@
  root.addEventListener('keydown',e=>{
   if(controls.hidden||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.matches('input'))return
   const j=directions.findIndex(dir=>e.key==='Arrow'+dir)
-  if(j<0||mode===2&&j>1)return
+  if(j<0||mode>=2&&j>1)return
   e.preventDefault()
   const key=controls.querySelectorAll('button')[j]
   key.classList.add('lit')
@@ -294,7 +447,7 @@
  }
  box.addEventListener('pointerdown',e=>{
   const photo=e.target.closest('.frame')
-  if(!photo||!e.isPrimary||e.button!==0||controls.hidden)return
+  if(mode===3||!photo||!e.isPrimary||e.button!==0||controls.hidden)return
   box.focus({preventScroll:true})
   box.setPointerCapture(e.pointerId)
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,rect:photo.getBoundingClientRect(),step:0}
