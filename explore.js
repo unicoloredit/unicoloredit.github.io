@@ -34,10 +34,38 @@
  function frame(id,label){
   return `<div class="frame"><img src="${url(id)}" alt="${label}"><span>${label}</span></div>`
  }
- function update(index,id,label){
-  const img=box.querySelectorAll('.frame img')[index]
-  img.src=url(id)
-  img.alt=img.nextElementSibling.textContent=label
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ let currentMode=-1
+ // Keep the visible layers in place until the next photo is decoded.
+ async function blend(slot,src,label,duration=560){
+  const caption=slot.querySelector('span')
+  const active=caption.previousElementSibling
+  const request=slot.requestId=(slot.requestId||0)+1
+  if(active.src===src){
+   active.alt=caption.textContent=label
+   return
+  }
+  const next=new Image()
+  next.src=src
+  try{await next.decode()}catch{return}
+  if(request!==slot.requestId||!slot.isConnected)return
+  next.alt=caption.textContent=label
+  active.setAttribute('aria-hidden','true')
+  Object.assign(next.style,{position:'absolute',inset:'0',pointerEvents:'none'})
+  caption.before(next)
+  // An interrupted transition keeps blending underneath the new image.
+  // Each completed layer retires only its older siblings.
+  if(!reduced.matches && next.animate){
+   const animation=next.animate([{opacity:0},{opacity:1}],{
+    duration,easing:'cubic-bezier(.32,0,.18,1)'
+   })
+   await animation.finished.catch(()=>{})
+  }
+  while(next.previousElementSibling)next.previousElementSibling.remove()
+  next.style.position=''
+ }
+ function update(index,id,label,duration){
+  blend(box.querySelectorAll('.frame')[index],url(id),label,duration)
  }
  function tile(action,id,label,on,caption=''){
   return button(action,`<img src="${url(id,true)}" alt="${label}">${caption}`,on,'tile')
@@ -70,7 +98,8 @@
   level=i
   box.querySelector('input').value=i*20
   box.querySelector('strong').textContent=hue()
-  update(0,511+i,'Street');update(1,521+i,'Skyline')
+  const ms=timer?800:360
+  update(0,511+i,'Street',ms);update(1,521+i,'Skyline',ms)
  }
  function composite(){
   const start=711+10*row+3*side
@@ -85,9 +114,20 @@
   stop()
   const figure=[8,6,5,7][mode]
   if(!ready.has(figure))return load(figure)
-  box.innerHTML=[gallery,transfer,intensity,composite][mode]()
+  const view=document.createElement('template')
+  view.innerHTML=[gallery,transfer,intensity,composite][mode]()
+  const old=box.querySelectorAll('.frame')
+  if(currentMode===mode && old.length){
+   view.content.querySelectorAll('.frame').forEach((slot,i)=>{
+    const target=slot.querySelector('img')
+    slot.replaceWith(old[i])
+    blend(old[i],target.src,target.alt,mode===1?620:520)
+   })
+  }
+  box.replaceChildren(view.content)
+  currentMode=mode
   if(mode===0){
-   const preview=i=>update(1,styleId(i),looks[i])
+   const preview=i=>update(1,styleId(i),looks[i],i?560:190)
    box.querySelectorAll('.tile').forEach((b,i)=>{
     b.onpointerenter=e=>{if(e.pointerType==='mouse')preview(i+1)}
     b.onpointerleave=()=>preview(look)
@@ -96,6 +136,7 @@
    target.onpointerdown=e=>{target.setPointerCapture(e.pointerId);preview(0)}
    target.onlostpointercapture=()=>preview(look)
    target.ondragstart=()=>false
+   target.style.userSelect='none'
   }
  }
  const modes=root.querySelector('.modes')
@@ -107,7 +148,11 @@
   switch(action.replace(/\d$/,'')){
    case 'mode':mode=i;Array.from(modes.children).forEach((t,j)=>t.setAttribute('aria-pressed',i===j));break
    case 'portrait':portrait=i;break
-   case 'look':look=i;break
+   case 'look':
+    look=i
+    box.querySelectorAll('.tile').forEach((t,j)=>t.setAttribute('aria-pressed',j+1===i))
+    update(1,styleId(i),looks[i])
+    return
    case 'Source':source=i;break
    case 'Reference':ref=i;break
    case 'shuffle':{
