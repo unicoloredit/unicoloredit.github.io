@@ -88,8 +88,7 @@
    `<img src="${url(base+i)}" alt="${i?'':title}" style="position:absolute;inset:0;opacity:${i?0:1}">`).join('')}<span>${title}</span>
    <div class="hue-rail" aria-hidden="true"><i class="hue-handle"></i><b></b></div></div>`
   return `<div class="frames pair">${scene(511,'Street')}${scene(521,'Skyline')}</div>
-  <div class="bar"><strong></strong><input type="range" aria-label="Hue increase in percent" min="0" max="100" step="1" value="${level}">
-  <div class="ticks">${[0,20,40,60,80,100].map(v=>'<span>'+v+'%</span>').join('')}</div></div>
+  <div class="bar"><strong></strong><input type="range" aria-label="Hue increase in percent" min="0" max="100" step="1" value="${level}"></div>
   <div class="tools">${button('play','▶ Play')}${button('reset','Reset')}</div>
   <small>Model outputs at 20% intervals. Other values blend adjacent images.</small>`
  }
@@ -224,7 +223,8 @@
  #studio .pair:not(.moving) .frame:first-child:hover .hue-rail b{opacity:1}
  @media(max-width:680px){#studio .hue-rail{top:61%}#studio .hue-handle:before{width:15px;height:15px}}
  #studio small{display:block;margin-top:10px;color:#59677c}
- #studio .bar input{accent-color:#405fab}
+ #studio .bar input{position:absolute;width:1px;height:1px;margin:0;clip-path:inset(50%);overflow:hidden;pointer-events:none}
+ #studio .bar:focus-within strong{outline:2px solid #405fab;outline-offset:4px;border-radius:4px}
  #edit-help{text-align:center;text-wrap:balance}
  @media(max-width:680px){#edit-help{width:100%;font-size:13px}#edit-keys:not([hidden]){gap:10px;font-size:12px}#edit-keys button{width:34px;height:37px}#edit-keys .axis{gap:4px}}
  `
